@@ -1,0 +1,2737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Potato Simulator 🥔🚀 (Roblox Edition)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            font-family: 'Fredoka', 'Nunito', sans-serif;
+        }
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #38bdf8;
+            touch-action: manipulation;
+        }
+        #gameCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Roblox Chunky UI Styling */
+        .rbx-panel {
+            background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+            border: 4px solid #1e293b;
+            border-radius: 20px;
+            box-shadow: 0 8px 0 #1e293b, 0 12px 24px rgba(0,0,0,0.35);
+        }
+        .rbx-header {
+            background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+            border-bottom: 4px solid #1e293b;
+            border-radius: 15px 15px 0 0;
+            text-shadow: 0 2px 0 #78350f;
+        }
+        .rbx-btn {
+            border: 3px solid #1e293b;
+            border-radius: 14px;
+            box-shadow: 0 5px 0 #1e293b;
+            transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.1s ease;
+            cursor: pointer;
+            position: relative;
+        }
+        .rbx-btn:hover:not(:disabled) {
+            filter: brightness(1.06);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 0 #1e293b;
+        }
+        .rbx-btn:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #1e293b;
+        }
+        .rbx-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            filter: grayscale(0.4);
+        }
+
+        .rbx-pill {
+            background: rgba(15, 23, 42, 0.85);
+            border: 3px solid #1e293b;
+            border-radius: 999px;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.4);
+            backdrop-filter: blur(4px);
+        }
+
+        .text-stroke {
+            -webkit-text-stroke: 1.5px #1e293b;
+            text-shadow: 0 3px 0 #1e293b;
+        }
+        .text-stroke-sm {
+            -webkit-text-stroke: 1px #1e293b;
+            text-shadow: 0 2px 0 #1e293b;
+        }
+
+        /* Custom Scrollbar for Modals */
+        .rbx-scroll::-webkit-scrollbar {
+            width: 10px;
+        }
+        .rbx-scroll::-webkit-scrollbar-track {
+            background: #e2e8f0;
+            border-radius: 10px;
+            border: 2px solid #94a3b8;
+        }
+        .rbx-scroll::-webkit-scrollbar-thumb {
+            background: #f59e0b;
+            border-radius: 10px;
+            border: 2px solid #1e293b;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .animate-pulse-fast {
+            animation: pulseGlow 0.9s infinite ease-in-out;
+        }
+
+        @keyframes eggShake {
+            0% { transform: rotate(0deg) scale(1); }
+            20% { transform: rotate(-14deg) scale(1.08); }
+            40% { transform: rotate(14deg) scale(1.12); }
+            60% { transform: rotate(-16deg) scale(1.15); }
+            80% { transform: rotate(16deg) scale(1.18); }
+            100% { transform: rotate(0deg) scale(1.25); }
+        }
+        .egg-hatching {
+            animation: eggShake 0.45s infinite ease-in-out;
+        }
+
+        /* Rarity Gradients */
+        .rarity-Common { background: linear-gradient(135deg, #f8fafc, #cbd5e1); }
+        .rarity-Rare { background: linear-gradient(135deg, #bae6fd, #38bdf8); }
+        .rarity-Epic { background: linear-gradient(135deg, #e9d5ff, #a855f7); }
+        .rarity-Legendary { background: linear-gradient(135deg, #fef08a, #eab308); }
+        .rarity-Mythic { background: linear-gradient(135deg, #fecdd3, #f43f5e, #fb923c); }
+        .rarity-Divine { background: linear-gradient(135deg, #a5f3fc, #38bdf8, #818cf8, #f472b6); }
+    </style>
+</head>
+<body>
+
+    <!-- =========================================================================
+         GAME WEBSITE & SERVER BROWSER LANDING PAGE (ROBLOX-STYLE PORTAL)
+         ========================================================================= -->
+    <div id="websiteOverlay" class="fixed inset-0 z-40 bg-slate-950/95 overflow-y-auto rbx-scroll">
+        <!-- Top Roblox-style Website Navbar -->
+        <nav class="sticky top-0 z-20 bg-slate-900 border-b-4 border-slate-800 px-4 sm:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 border-2 border-slate-950 flex items-center justify-center text-2xl shadow">🥔</div>
+                <div>
+                    <span class="text-white font-black text-lg sm:text-xl tracking-tight">SPUD<span class="text-amber-400">BLOX</span></span>
+                    <span class="hidden sm:inline-block ml-2 text-xs bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded-full font-bold">ONLINE MULTIPLAYER</span>
+                </div>
+            </div>
+
+            <!-- Player Display Name Input -->
+            <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-slate-400 hidden sm:inline">Player Name:</span>
+                <input id="playerNameInput" type="text" maxlength="16" placeholder="SpudHero" class="bg-slate-800 border-2 border-slate-700 focus:border-amber-400 rounded-xl px-3 py-1.5 text-white font-extrabold text-sm w-36 sm:w-44 focus:outline-none">
+                <button onclick="savePlayerName()" class="rbx-btn bg-amber-400 text-slate-950 px-3 py-1.5 text-xs font-black">SAVE</button>
+            </div>
+        </nav>
+
+        <!-- Main Website Content Container -->
+        <div class="max-w-6xl mx-auto p-4 sm:p-8 space-y-6">
+            
+            <!-- Game Hero Card -->
+            <div class="bg-slate-900 border-4 border-slate-800 rounded-3xl overflow-hidden shadow-2xl grid grid-cols-1 lg:grid-cols-12">
+                <!-- Left Banner Art -->
+                <div class="lg:col-span-7 relative min-h-[240px] sm:min-h-[300px] bg-gradient-to-br from-sky-500 via-amber-400 to-orange-600 p-6 flex flex-col justify-between overflow-hidden">
+                    <div class="flex items-center gap-2 z-10">
+                        <span class="bg-slate-950/80 text-amber-300 text-xs font-black px-3 py-1 rounded-full">🔥 UPDATE 4.0: PORTALS & MULTIPLAYER</span>
+                        <span id="siteOnlineCountBadge" class="bg-emerald-600 text-white text-xs font-black px-3 py-1 rounded-full">● 1 Online</span>
+                    </div>
+
+                    <div class="my-auto text-center z-10 py-4">
+                        <div class="text-6xl sm:text-7xl drop-shadow-lg">🥔🚀👑</div>
+                        <h1 class="text-3xl sm:text-5xl font-black text-white text-stroke mt-2 tracking-wide">POTATO SIMULATOR</h1>
+                        <p class="text-white font-extrabold text-sm sm:text-base drop-shadow mt-1">Eat Spuds • Blast to Space • Unlock Rebirth Portals • 12-Player Servers!</p>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2 z-10 text-xs font-black text-slate-950">
+                        <span class="bg-white/90 px-2.5 py-1 rounded-lg">🌍 4 Portal Worlds</span>
+                        <span class="bg-white/90 px-2.5 py-1 rounded-lg">🥚 6 Pet Eggs (26 Pets)</span>
+                        <span class="bg-white/90 px-2.5 py-1 rounded-lg">👥 12 Players / Server</span>
+                    </div>
+                </div>
+
+                <!-- Right Play & Stats Box -->
+                <div class="lg:col-span-5 p-6 flex flex-col justify-between bg-slate-900">
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Official Experience</span>
+                            <span class="text-amber-400 font-black text-sm">⭐ 98% Rating</span>
+                        </div>
+                        <h2 class="text-2xl font-black text-white mt-1">Potato Simulator [ONLINE]</h2>
+                        <p class="text-slate-400 text-xs sm:text-sm font-semibold mt-2 leading-relaxed">
+                            Stuff your blocky avatar with loaded fries & radioactive taters, launch through the stratosphere alongside other live players, and use Rebirth Portals to enter Volcano, Cyber, and Galaxy worlds!
+                        </p>
+
+                        <div class="grid grid-cols-3 gap-2 mt-4 bg-slate-800/80 p-3 rounded-2xl border border-slate-700 text-center">
+                            <div>
+                                <div class="text-[10px] uppercase text-slate-400 font-bold">Your Coins</div>
+                                <div id="siteStatCoins" class="text-amber-400 font-black text-sm">0</div>
+                            </div>
+                            <div>
+                                <div class="text-[10px] uppercase text-slate-400 font-bold">Rebirths</div>
+                                <div id="siteStatRebirths" class="text-fuchsia-400 font-black text-sm">0</div>
+                            </div>
+                            <div>
+                                <div class="text-[10px] uppercase text-slate-400 font-bold">Best Height</div>
+                                <div id="siteStatBest" class="text-sky-400 font-black text-sm">0 m</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 space-y-2.5">
+                        <button onclick="quickPlayServer()" class="rbx-btn w-full bg-gradient-to-b from-emerald-400 to-green-600 text-white py-4 text-xl font-black flex items-center justify-center gap-3 shadow-xl">
+                            <span class="text-2xl">▶</span>
+                            <span>PLAY NOW</span>
+                        </button>
+                        <div class="text-center text-[11px] text-slate-400 font-bold">
+                            Auto-joins best available server (Max 12 players per room)
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Multiplayer Servers Section -->
+            <div class="bg-slate-900 border-4 border-slate-800 rounded-3xl p-5 sm:p-6">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-slate-800 pb-4 mb-5">
+                    <div class="flex items-center gap-2">
+                        <span class="text-2xl">🖥️</span>
+                        <div>
+                            <h3 class="text-xl font-black text-white">Live Multiplayer Servers</h3>
+                            <p class="text-xs text-slate-400 font-bold">Each server holds up to 12 players. Join friends or start a fresh server!</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="refreshServerBrowser()" class="rbx-btn bg-slate-700 text-white px-3.5 py-2 text-xs font-black">🔄 Refresh</button>
+                        <button onclick="createCustomServer()" class="rbx-btn bg-sky-500 text-white px-3.5 py-2 text-xs font-black">+ Create Server</button>
+                    </div>
+                </div>
+
+                <div id="serverListGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </div>
+
+            <!-- World Preview Showcase on Website -->
+            <div class="bg-slate-900 border-4 border-slate-800 rounded-3xl p-5 sm:p-6">
+                <h3 class="text-xl font-black text-white mb-1">🌀 Portal Worlds & Rebirth Progression</h3>
+                <p class="text-xs text-slate-400 font-bold mb-4">Rebirth to unlock portals to higher-tier worlds with stronger potatoes, bigger pants, and mythical eggs!</p>
+                <div id="siteWorldsPreview" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fullscreen 2.5D/3D-Shaded Canvas -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- HUD OVERLAY -->
+    <div id="hud" class="fixed inset-0 pointer-events-none flex flex-col justify-between p-2 sm:p-4 z-10">
+        
+        <!-- TOP BAR -->
+        <div class="flex flex-wrap items-start justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2 pointer-events-auto">
+                <div class="rbx-pill px-3 py-1.5 flex items-center gap-2">
+                    <span class="text-xl sm:text-2xl">🪙</span>
+                    <div>
+                        <div class="text-[10px] uppercase tracking-wider text-amber-300 font-bold leading-none">Spud Coins</div>
+                        <div id="hudCoins" class="text-white font-black text-base sm:text-xl leading-tight">0</div>
+                    </div>
+                </div>
+
+                <div class="rbx-pill px-3 py-1.5 flex items-center gap-2">
+                    <span class="text-xl sm:text-2xl">🥔</span>
+                    <div>
+                        <div class="text-[10px] uppercase tracking-wider text-lime-300 font-bold leading-none">Starch Power</div>
+                        <div id="hudStarch" class="text-white font-black text-base sm:text-xl leading-tight">0 / 50</div>
+                    </div>
+                </div>
+
+                <div class="rbx-pill px-3 py-1.5 flex items-center gap-2">
+                    <span class="text-xl sm:text-2xl">🍴</span>
+                    <div>
+                        <div class="text-[10px] uppercase tracking-wider text-fuchsia-300 font-bold leading-none">Rebirths</div>
+                        <div id="hudRebirths" class="text-white font-black text-base sm:text-xl leading-tight">0 (1.0x)</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hidden md:flex flex-col items-center rbx-pill px-5 py-1.5">
+                <div id="hudZoneName" class="text-xs font-extrabold uppercase tracking-widest text-sky-300">🌱 Potato Farmland • Ground (0m)</div>
+                <div id="hudAltitude" class="text-white font-black text-xl">Altitude: 0 m <span class="text-xs text-amber-300 font-bold">(Best: 0 m)</span></div>
+            </div>
+
+            <div class="flex items-center gap-1.5 sm:gap-2 pointer-events-auto">
+                <button onclick="openWebsiteOverlay()" class="rbx-btn bg-emerald-500 text-white px-2.5 py-2 text-xs sm:text-sm font-extrabold flex items-center gap-1" title="Switch Server or Return to Game Website">
+                    <span>🌐</span><span id="hudServerBadge">Server #1 (1/12)</span>
+                </button>
+                <button id="btnAutoEat" onclick="toggleAutoEat()" class="rbx-btn bg-slate-700 text-white px-2.5 py-2 text-xs sm:text-sm font-extrabold flex items-center gap-1" title="Auto-Eat Potatoes">
+                    <span>⚡</span><span class="hidden sm:inline">Auto:</span><span id="autoEatStatus" class="text-rose-400">OFF</span>
+                </button>
+                <button onclick="openModal('codes')" class="rbx-btn bg-indigo-500 text-white px-2.5 py-2 text-xs sm:text-sm font-extrabold flex items-center gap-1" title="Secret Codes & Stats">
+                    <span>🎁</span><span class="hidden sm:inline">Codes</span>
+                </button>
+                <button id="btnSound" onclick="toggleSound()" class="rbx-btn bg-amber-400 text-slate-900 p-2 text-base sm:text-lg font-black" title="Toggle Sound">
+                    🔊
+                </button>
+            </div>
+        </div>
+
+        <!-- MOBILE ALTITUDE PILL -->
+        <div class="flex md:hidden justify-center mt-1">
+            <div class="rbx-pill px-3.5 py-1 flex items-center gap-2 text-xs">
+                <span id="hudZoneNameMobile" class="font-bold text-sky-300">🌱 Potato Farmland</span>
+                <span class="text-slate-400">|</span>
+                <span id="hudAltitudeMobile" class="font-black text-white">0 m (Best: 0 m)</span>
+            </div>
+        </div>
+
+        <!-- MIDDLE ROW: Left Quest Tracker & Right Live Multiplayer Server Leaderboard -->
+        <div class="flex items-start justify-between gap-2 mt-1">
+            <div class="pointer-events-auto">
+                <div onclick="openModal('codes')" class="cursor-pointer bg-slate-900/85 hover:bg-slate-900 border-2 border-amber-400/80 rounded-xl px-3 py-1.5 text-white shadow-lg transition max-w-[230px] sm:max-w-xs">
+                    <div class="flex items-center justify-between gap-2 text-[11px] font-bold text-amber-300 uppercase">
+                        <span>📜 Quest</span>
+                        <span id="questRewardBadge" class="bg-amber-500 text-slate-950 px-1.5 rounded font-black">+100 🪙</span>
+                    </div>
+                    <div id="questTitle" class="text-xs sm:text-sm font-extrabold truncate">Eat 15 potatoes</div>
+                    <div class="w-full bg-slate-700 h-2 rounded-full mt-1 overflow-hidden border border-slate-950">
+                        <div id="questProgressBar" class="bg-gradient-to-r from-lime-400 to-emerald-500 h-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pointer-events-auto bg-slate-900/85 border-2 border-slate-700 rounded-2xl p-2 sm:p-2.5 text-white shadow-xl w-44 sm:w-56 backdrop-blur-sm">
+                <div class="flex items-center justify-between border-b border-slate-700 pb-1 mb-1.5">
+                    <span class="text-[11px] font-black uppercase tracking-wider text-amber-300">👥 Players (<span id="serverPlayerCount">1</span>/12)</span>
+                    <span class="text-[10px] font-bold text-slate-400">Best</span>
+                </div>
+                <div id="liveLeaderboardList" class="space-y-1 max-h-36 sm:max-h-44 overflow-y-auto rbx-scroll pr-0.5 text-xs"></div>
+            </div>
+        </div>
+
+        <!-- FLIGHT OVERLAY BANNER -->
+        <div id="flightBanner" class="hidden self-center my-auto flex flex-col items-center pointer-events-none">
+            <div class="text-3xl sm:text-5xl font-black text-amber-300 text-stroke tracking-wide animate-bounce">
+                🚀 SPUD LAUNCH! 🚀
+            </div>
+            <div id="flightLiveHeight" class="text-4xl sm:text-6xl font-black text-white text-stroke mt-1">
+                0 m
+            </div>
+            <div id="flightRewardPreview" class="rbx-pill px-4 py-1 mt-2 text-amber-300 font-black text-sm sm:text-lg">
+                +0 Spud Coins earned!
+            </div>
+        </div>
+
+        <!-- NOTIFICATION TOAST STACK -->
+        <div id="toastContainer" class="fixed top-20 right-4 flex flex-col gap-2 items-end pointer-events-none z-40"></div>
+
+        <!-- BOTTOM BAR -->
+        <div class="flex flex-col items-center gap-2 sm:gap-3 w-full max-w-4xl mx-auto">
+            <div class="w-full max-w-md bg-slate-900/90 p-1.5 rounded-2xl border-3 border-slate-950 shadow-xl">
+                <div class="flex justify-between items-center px-2 mb-1 text-xs font-extrabold text-white">
+                    <span id="equippedPotatoLabel">🥔 Baby Potato (+3/bite)</span>
+                    <span id="bellyPercentLabel" class="text-amber-300">Belly: 0%</span>
+                </div>
+                <div class="w-full h-5 sm:h-6 bg-slate-800 rounded-xl overflow-hidden border-2 border-slate-950 relative">
+                    <div id="starchBarFill" class="h-full bg-gradient-to-r from-lime-400 via-amber-400 to-orange-500 transition-all duration-100" style="width: 0%"></div>
+                    <div id="starchBarText" class="absolute inset-0 flex items-center justify-center text-xs sm:text-sm font-black text-white text-stroke-sm">
+                        0 / 50 Starch
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-center gap-3 sm:gap-4 w-full pointer-events-auto">
+                <button id="btnEat" onmousedown="startHoldingEat()" onmouseup="stopHoldingEat()" onmouseleave="stopHoldingEat()" ontouchstart="startHoldingEat(event)" ontouchend="stopHoldingEat()" class="rbx-btn bg-gradient-to-b from-lime-400 to-green-600 text-white px-5 sm:px-8 py-3 sm:py-3.5 text-base sm:text-xl font-black flex items-center gap-2 shadow-lg">
+                    <span class="text-2xl sm:text-3xl">🥔</span>
+                    <div class="text-left leading-tight">
+                        <div>EAT POTATO</div>
+                        <div class="text-[10px] sm:text-xs font-bold text-lime-100 opacity-90">[Click or Space]</div>
+                    </div>
+                </button>
+
+                <button id="btnBlast" onclick="triggerBlast()" class="rbx-btn bg-gradient-to-b from-amber-400 via-orange-500 to-red-600 text-white px-5 sm:px-8 py-3 sm:py-3.5 text-base sm:text-xl font-black flex items-center gap-2 shadow-lg">
+                    <span class="text-2xl sm:text-3xl">💨</span>
+                    <div class="text-left leading-tight">
+                        <div>BLAST OFF!</div>
+                        <div class="text-[10px] sm:text-xs font-bold text-amber-100 opacity-90">[Press F]</div>
+                    </div>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-6 gap-1 sm:gap-2.5 w-full max-w-3xl pointer-events-auto">
+                <button onclick="openModal('potatoes')" class="rbx-btn bg-gradient-to-b from-amber-300 to-amber-500 text-slate-900 py-2 px-1 flex flex-col items-center justify-center">
+                    <span class="text-lg sm:text-2xl">🍟</span>
+                    <span class="text-[10px] sm:text-xs font-black">Potatoes</span>
+                </button>
+                <button onclick="openModal('pants')" class="rbx-btn bg-gradient-to-b from-sky-300 to-blue-500 text-white py-2 px-1 flex flex-col items-center justify-center">
+                    <span class="text-lg sm:text-2xl">👖</span>
+                    <span class="text-[10px] sm:text-xs font-black text-stroke-sm">Pants</span>
+                </button>
+                <button onclick="openModal('pets')" class="rbx-btn bg-gradient-to-b from-emerald-300 to-teal-600 text-white py-2 px-1 flex flex-col items-center justify-center">
+                    <span class="text-lg sm:text-2xl">🥚</span>
+                    <span class="text-[10px] sm:text-xs font-black text-stroke-sm">Pets</span>
+                </button>
+                <button onclick="openModal('portals')" class="rbx-btn bg-gradient-to-b from-cyan-400 to-blue-700 text-white py-2 px-1 flex flex-col items-center justify-center">
+                    <span class="text-lg sm:text-2xl">🌀</span>
+                    <span class="text-[10px] sm:text-xs font-black text-stroke-sm">Portals</span>
+                </button>
+                <button onclick="openModal('style')" class="rbx-btn bg-gradient-to-b from-pink-400 to-rose-600 text-white py-2 px-1 flex flex-col items-center justify-center">
+                    <span class="text-lg sm:text-2xl">👑</span>
+                    <span class="text-[10px] sm:text-xs font-black text-stroke-sm">Style</span>
+                </button>
+                <button onclick="openModal('rebirth')" class="rbx-btn bg-gradient-to-b from-purple-400 to-indigo-600 text-white py-2 px-1 flex flex-col items-center justify-center">
+                    <span class="text-lg sm:text-2xl">🔄</span>
+                    <span class="text-[10px] sm:text-xs font-black text-stroke-sm">Rebirth</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL BACKDROP & CONTAINER -->
+    <div id="modalOverlay" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-30 flex items-center justify-center p-3 sm:p-6" onclick="if (event.target === this) closeModal()">
+        <div id="modalBox" class="rbx-panel w-full max-w-4xl max-h-[88vh] flex flex-col overflow-hidden">
+            <div class="rbx-header px-5 py-3.5 flex items-center justify-between text-white">
+                <div class="flex items-center gap-2.5">
+                    <span id="modalIcon" class="text-2xl sm:text-3xl">🍟</span>
+                    <h2 id="modalTitle" class="text-xl sm:text-2xl font-black tracking-wide">Potato Shop</h2>
+                </div>
+                <button onclick="closeModal()" class="rbx-btn bg-rose-500 text-white w-9 h-9 flex items-center justify-center font-black text-lg">
+                    ✕
+                </button>
+            </div>
+            <div id="modalContent" class="p-4 sm:p-6 overflow-y-auto rbx-scroll flex-1 space-y-4"></div>
+        </div>
+    </div>
+
+    <!-- EGG HATCHING ANIMATION OVERLAY -->
+    <div id="hatchOverlay" class="hidden fixed inset-0 bg-slate-950/85 z-50 flex flex-col items-center justify-center p-6 text-center">
+        <div id="hatchTitle" class="text-3xl sm:text-5xl font-black text-amber-300 text-stroke mb-6">
+            Hatching Egg...
+        </div>
+        <div id="hatchStage" class="w-44 h-44 sm:w-56 sm:h-56 rounded-3xl bg-white/10 border-4 border-amber-400 flex items-center justify-center text-8xl sm:text-9xl shadow-2xl egg-hatching">
+            🥚
+        </div>
+        <div id="hatchResultInfo" class="hidden mt-6 flex flex-col items-center">
+            <div id="hatchRarityBadge" class="px-4 py-1 rounded-full text-sm font-black uppercase tracking-wider border-2 border-slate-900 mb-2">
+                LEGENDARY
+            </div>
+            <div id="hatchPetName" class="text-2xl sm:text-4xl font-black text-white text-stroke">
+                Golden Potato Dragon
+            </div>
+            <div id="hatchPetStats" class="text-lg font-bold text-lime-300 mt-1">
+                +3.5x Starch & +3.5x Coins!
+            </div>
+            <button onclick="closeHatchOverlay()" class="rbx-btn bg-lime-500 text-white px-8 py-3 mt-6 text-xl font-black">
+                AWESOME!
+            </button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const MAX_PLAYERS_PER_SERVER = 12;
+        const DEFAULT_SERVERS = [
+            { id: 'server-1', name: 'Server #1 — US East (Main)' },
+            { id: 'server-2', name: 'Server #2 — EU West (Amsterdam)' },
+            { id: 'server-3', name: 'Server #3 — Trading & Pets' },
+            { id: 'server-4', name: 'Server #4 — Pro Rebirth Hub' },
+            { id: 'server-5', name: 'Server #5 — Chill Farmland' },
+            { id: 'server-6', name: 'Server #6 — Space Launchers' }
+        ];
+
+        window.mpState = {
+            db: null,
+            auth: null,
+            appId: typeof __app_id !== 'undefined' ? __app_id : 'potato-simulator-online',
+            userId: 'local_' + Math.random().toString(36).slice(2, 9),
+            currentServerId: 'server-1',
+            customServers: [],
+            allPresence: {},
+            remotePlayers: {},
+            connected: false
+        };
+
+        async function initMultiplayer() {
+            try {
+                if (typeof __firebase_config === 'undefined') return;
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                const auth = getAuth(app);
+                const db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                window.mpState.auth = auth;
+                window.mpState.db = db;
+                window.mpState.userId = auth.currentUser?.uid || window.mpState.userId;
+                window.mpState.connected = true;
+
+                const presenceCol = collection(db, 'artifacts', window.mpState.appId, 'public', 'data', 'server_presence');
+                onSnapshot(presenceCol, (snapshot) => {
+                    const now = Date.now();
+                    const freshMap = {};
+                    snapshot.forEach((docSnap) => {
+                        const d = docSnap.data();
+                        if (d && (now - (d.updatedAt || 0)) < 22000) {
+                            freshMap[docSnap.id] = d;
+                        }
+                    });
+                    window.mpState.allPresence = freshMap;
+                    if (typeof window.onMultiplayerSync === 'function') {
+                        window.onMultiplayerSync();
+                    }
+                }, (err) => {
+                    console.warn('Multiplayer listener warning:', err);
+                });
+
+                setInterval(() => {
+                    if (typeof window.broadcastPlayerState === 'function') {
+                        window.broadcastPlayerState();
+                    }
+                }, 900);
+
+                window.addEventListener('beforeunload', () => {
+                    if (window.mpState.db && window.mpState.userId) {
+                        const myRef = doc(window.mpState.db, 'artifacts', window.mpState.appId, 'public', 'data', 'server_presence', window.mpState.userId);
+                        deleteDoc(myRef).catch(() => {});
+                    }
+                });
+            } catch (e) {
+                console.warn('Running in local mode:', e);
+            }
+        }
+
+        window.broadcastPlayerState = async function () {
+            if (!window.mpState.connected || !window.mpState.db || !window.mpState.userId) return;
+            if (typeof window.getLocalPresencePayload !== 'function') return;
+            try {
+                const payload = window.getLocalPresencePayload();
+                const myRef = doc(window.mpState.db, 'artifacts', window.mpState.appId, 'public', 'data', 'server_presence', window.mpState.userId);
+                await setDoc(myRef, payload);
+            } catch (e) {}
+        };
+
+        window.DEFAULT_SERVERS = DEFAULT_SERVERS;
+        window.MAX_PLAYERS_PER_SERVER = MAX_PLAYERS_PER_SERVER;
+        initMultiplayer();
+    </script>
+
+    <script>
+        window.closeModal = function () {
+            if (typeof activeModal !== 'undefined') activeModal = null;
+            const overlay = document.getElementById('modalOverlay');
+            if (overlay) overlay.classList.add('hidden');
+        };
+        window.closeModalOnBg = function (e) {
+            if (e && e.target && e.target.id === 'modalOverlay') {
+                window.closeModal();
+            }
+        };
+
+        const AREAS = [
+            {
+                id: 'farmland',
+                name: 'Potato Farmland',
+                icon: '🌱',
+                reqRebirths: 0,
+                portalColor: '#22c55e',
+                skyTop: '#38bdf8',
+                skyBot: '#bae6fd',
+                groundTop: '#22c55e',
+                groundMid: '#16a34a',
+                soil: '#78350f',
+                hillColor: '#4ade80',
+                padColor: '#f59e0b',
+                desc: 'The classic starter farm where every future Spud King takes their first bite.'
+            },
+            {
+                id: 'volcano',
+                name: 'Deep-Fry Volcano',
+                icon: '🌋',
+                reqRebirths: 1,
+                portalColor: '#f97316',
+                skyTop: '#7c2d12',
+                skyBot: '#fb923c',
+                groundTop: '#ef4444',
+                groundMid: '#b91c1c',
+                soil: '#1c1917',
+                hillColor: '#9a3412',
+                padColor: '#facc15',
+                desc: 'Bubbling vats of golden frying oil! Unlocks Volcanic Potatoes, Lava Pants & Inferno Eggs.'
+            },
+            {
+                id: 'cyber',
+                name: 'Cyber Tater City',
+                icon: '🤖',
+                reqRebirths: 3,
+                portalColor: '#06b6d4',
+                skyTop: '#090d16',
+                skyBot: '#1e1b4b',
+                groundTop: '#06b6d4',
+                groundMid: '#0284c7',
+                soil: '#0f172a',
+                hillColor: '#312e81',
+                padColor: '#ec4899',
+                desc: 'Neon skyscrapers powered by quantum starch reactors! Unlocks Cyber Spuds & Mech Eggs.'
+            },
+            {
+                id: 'galaxy',
+                name: 'Golden Spud Galaxy',
+                icon: '🌌',
+                reqRebirths: 6,
+                portalColor: '#eab308',
+                skyTop: '#020617',
+                skyBot: '#4c1d95',
+                groundTop: '#facc15',
+                groundMid: '#ca8a04',
+                soil: '#1e1b4b',
+                hillColor: '#581c87',
+                padColor: '#38bdf8',
+                desc: 'The ultimate celestial realm of divine mashed potatoes and cosmic deity pets!'
+            }
+        ];
+
+        const POTATOES = [
+            { id: 'kriel', area: 'farmland', name: 'Baby Potato', starch: 3, price: 0, color: '#d4a373', icon: '🥔', desc: 'Small but mighty. Delivers a modest rumble.' },
+            { id: 'bintje', area: 'farmland', name: 'Russet Spud', starch: 8, price: 60, color: '#eab308', icon: '🥔', desc: 'A classic farm favorite. Packed with pure starch!' },
+            { id: 'gepoft', area: 'farmland', name: 'Loaded Baked Potato', starch: 22, price: 250, color: '#b45309', icon: '🔥', desc: 'Smothered in herb butter for extra built-up pressure.' },
+            { id: 'friet', area: 'farmland', name: 'Chili Cheese Fries', starch: 60, price: 950, color: '#f59e0b', icon: '🍟', desc: 'Melted cheddar and spicy chili create explosive thrust!' },
+            { id: 'kroket', area: 'volcano', name: 'Lava Garlic Hashbrown', starch: 180, price: 3200, color: '#ea580c', icon: '🥖', desc: 'Deep-fried in magma oil. Piping hot gas inside!' },
+            { id: 'chips', area: 'volcano', name: 'Ghost Pepper Chip Bag', starch: 520, price: 11000, color: '#ef4444', icon: '🌶️', desc: '90% volcanic steam, 10% pure rocket fuel.' },
+            { id: 'kapsalon', area: 'volcano', name: 'Magma Loaded Platter', starch: 1500, price: 42000, color: '#f97316', icon: '🥘', desc: 'A sizzling feast that melts Earth’s gravity.' },
+            { id: 'volcanocore', area: 'volcano', name: 'Erupting Tater Bomb', starch: 4200, price: 145000, color: '#dc2626', icon: '🌋', desc: 'Detonates inside your belly for massive lift-off!' },
+            { id: 'radioactief', area: 'cyber', name: 'Neon Plasma Tater', starch: 12500, price: 500000, color: '#84cc16', icon: '☢️', desc: 'Glows neon green and launches you past satellites!' },
+            { id: 'cyberchip', area: 'cyber', name: 'Overclocked Microchip Fry', starch: 36000, price: 1800000, color: '#06b6d4', icon: '💾', desc: '9.9 GHz of pure digital carbohydrate thrust.' },
+            { id: 'quantumspud', area: 'cyber', name: 'Quantum Reactor Spud', starch: 105000, price: 6500000, color: '#3b82f6', icon: '⚡', desc: 'Bends physics to pack infinite starch into one bite.' },
+            { id: 'mechmash', area: 'cyber', name: 'Cybernetic Fusion Mash', starch: 310000, price: 24000000, color: '#ec4899', icon: '🤖', desc: 'Engineered by robotic chefs in Sector 7.' },
+            { id: 'truffel', area: 'galaxy', name: 'Celestial Truffle Spud', starch: 950000, price: 85000000, color: '#facc15', icon: '👑', desc: 'Harvested from golden asteroids.' },
+            { id: 'zwartgat', area: 'galaxy', name: 'Black Hole Mash', starch: 2800000, price: 320000000, color: '#8b5cf6', icon: '🌌', desc: 'Denser than a dying star. Watch out for space-time rifts!' },
+            { id: 'supernovafry', area: 'galaxy', name: 'Supernova Curly Fry', starch: 8500000, price: 1200000000, color: '#f43f5e', icon: '🌟', desc: 'Contains the explosive energy of 1,000 suns.' },
+            { id: 'omega', area: 'galaxy', name: 'Multiverse Tater Core', starch: 26000000, price: 5000000000, color: '#38bdf8', icon: '⚛️', desc: 'The ultimate potato in all of Roblox history.' }
+        ];
+
+        const PANTS = [
+            { id: 'spijker', area: 'farmland', name: 'Old Denim Jeans', cap: 50, price: 0, color: '#3b82f6', desc: 'Buttons start straining after just a few bites.' },
+            { id: 'jogging', area: 'farmland', name: 'Stretchy Sweatpants', cap: 160, price: 80, color: '#94a3b8', desc: 'Super elastic waistband for post-dinner expansion.' },
+            { id: 'tuinbroek', area: 'farmland', name: 'Farmer Overalls', cap: 500, price: 320, color: '#2563eb', desc: 'Reinforced suspenders prevent mid-eat blowouts.' },
+            { id: 'sumo', area: 'volcano', name: 'Magma Sumo Shorts', cap: 1600, price: 1400, color: '#f97316', desc: 'Fireproof fabric built for giant volcanic bellies.' },
+            { id: 'kevlar', area: 'volcano', name: 'Obsidian Pressure Pants', cap: 5500, price: 5500, color: '#334155', desc: 'Forged in lava and rated for 1,000 PSI of spud gas.' },
+            { id: 'lavasuit', area: 'volcano', name: 'Inferno Containment Suit', cap: 19000, price: 22000, color: '#dc2626', desc: 'Keeps sizzling fry pressure locked in safely.' },
+            { id: 'ruimte', area: 'cyber', name: 'Cyber Pressurized Armor', cap: 68000, price: 90000, color: '#06b6d4', desc: 'Holographic forcefields expand with your stomach!' },
+            { id: 'kwantum', area: 'cyber', name: 'Quantum Belly Trousers', cap: 240000, price: 380000, color: '#3b82f6', desc: 'Bigger on the inside than on the outside!' },
+            { id: 'mecha', area: 'cyber', name: 'Titan Exoskeleton Legs', cap: 880000, price: 1600000, color: '#ec4899', desc: 'Hydraulic legs support millions of starch units.' },
+            { id: 'galaxis', area: 'galaxy', name: 'Black Hole Jeans', cap: 3200000, price: 7000000, color: '#7c3aed', desc: 'Stores an entire galaxy worth of mashed potatoes.' },
+            { id: 'nebula', area: 'galaxy', name: 'Nebula Warp Slacks', cap: 12000000, price: 32000000, color: '#14b8a6', desc: 'Woven from pure dark matter and golden silk.' },
+            { id: 'oneindig', area: 'galaxy', name: 'Celestial Spud Vault', cap: 50000000, price: 150000000, color: '#eab308', desc: 'Infinite cosmic storage for the true Spud God.' }
+        ];
+
+        const EGGS = [
+            {
+                id: 'boeren_ei',
+                area: 'farmland',
+                name: 'Farm Egg',
+                price: 150,
+                icon: '🥚',
+                color: '#fef3c7',
+                pets: [
+                    { name: 'Mini Spud', icon: '🥔', rarity: 'Common', chance: 50, mult: 1.3 },
+                    { name: 'Happy Carrot', icon: '🥕', rarity: 'Common', chance: 28, mult: 1.5 },
+                    { name: 'Flying Fry', icon: '🍟', rarity: 'Rare', chance: 15, mult: 1.9 },
+                    { name: 'Golden Farmer', icon: '👨‍🌾', rarity: 'Epic', chance: 6, mult: 2.8 },
+                    { name: 'King Tater', icon: '👑', rarity: 'Legendary', chance: 1, mult: 4.5 }
+                ]
+            },
+            {
+                id: 'frituur_ei',
+                area: 'farmland',
+                name: 'Fryer Egg',
+                price: 2200,
+                icon: '🍳',
+                color: '#fed7aa',
+                pets: [
+                    { name: 'Ketchup Bottle', icon: '🍅', rarity: 'Common', chance: 48, mult: 2.4 },
+                    { name: 'Mayo Jar', icon: '🥛', rarity: 'Rare', chance: 30, mult: 3.2 },
+                    { name: 'Loaded Hotdog', icon: '🌭', rarity: 'Epic', chance: 15, mult: 4.8 },
+                    { name: 'Golden Hashbrown', icon: '🥖', rarity: 'Legendary', chance: 6, mult: 8.0 },
+                    { name: 'Deep-Fry Dragon', icon: '🐉', rarity: 'Mythic', chance: 1, mult: 14.0 }
+                ]
+            },
+            {
+                id: 'vulkaan_ei',
+                area: 'volcano',
+                name: 'Magma Egg',
+                price: 35000,
+                icon: '🔥',
+                color: '#fecaca',
+                pets: [
+                    { name: 'Lava Pebble', icon: '🪨', rarity: 'Common', chance: 45, mult: 6.5 },
+                    { name: 'Chili Imp', icon: '🌶️', rarity: 'Rare', chance: 32, mult: 9.5 },
+                    { name: 'Magma Golem', icon: '🌋', rarity: 'Epic', chance: 16, mult: 15.0 },
+                    { name: 'Phoenix Fry', icon: '🦅', rarity: 'Legendary', chance: 6, mult: 24.0 },
+                    { name: 'Inferno Spud Lord', icon: '👹', rarity: 'Mythic', chance: 1, mult: 40.0 }
+                ]
+            },
+            {
+                id: 'cyber_ei',
+                area: 'cyber',
+                name: 'Cyber Core Egg',
+                price: 650000,
+                icon: '💠',
+                color: '#cffafe',
+                pets: [
+                    { name: 'Nano Bot', icon: '🤖', rarity: 'Rare', chance: 46, mult: 22.0 },
+                    { name: 'Laser Drone', icon: '🛸', rarity: 'Epic', chance: 33, mult: 34.0 },
+                    { name: 'Mecha Tater', icon: '🦾', rarity: 'Legendary', chance: 16, mult: 55.0 },
+                    { name: 'Quantum Overlord', icon: '⚡', rarity: 'Mythic', chance: 5, mult: 90.0 }
+                ]
+            },
+            {
+                id: 'kosmisch_ei',
+                area: 'galaxy',
+                name: 'Cosmic Nebula Egg',
+                price: 12000000,
+                icon: '🔮',
+                color: '#e9d5ff',
+                pets: [
+                    { name: 'Moon Spud', icon: '🌕', rarity: 'Rare', chance: 45, mult: 65.0 },
+                    { name: 'Rocket Potato', icon: '🚀', rarity: 'Epic', chance: 34, mult: 105.0 },
+                    { name: 'Alien Fry King', icon: '👽', rarity: 'Legendary', chance: 16, mult: 170.0 },
+                    { name: 'Supernova Mash', icon: '🌟', rarity: 'Mythic', chance: 5, mult: 280.0 }
+                ]
+            },
+            {
+                id: 'divine_ei',
+                area: 'galaxy',
+                name: 'Celestial God Egg',
+                price: 150000000,
+                icon: '👑',
+                color: '#fef08a',
+                pets: [
+                    { name: 'Starlight Guardian', icon: '✨', rarity: 'Epic', chance: 50, mult: 220.0 },
+                    { name: 'Galaxy Serpent', icon: '🐍', rarity: 'Legendary', chance: 35, mult: 380.0 },
+                    { name: 'Omni Spud Deity', icon: '☀️', rarity: 'Divine', chance: 15, mult: 650.0 }
+                ]
+            }
+        ];
+
+        const OUTFITS = [
+            { id: 'boer', name: 'Roblox Farmer', price: 0, shirt: '#ef4444', skin: '#fde047', hat: 'straw', icon: '🧑‍🌾' },
+            { id: 'bakker', name: 'Fry Chef', price: 500, shirt: '#ffffff', skin: '#fde047', hat: 'chef', icon: '👨‍🍳' },
+            { id: 'ninja', name: 'Spud Ninja', price: 4000, shirt: '#1e293b', skin: '#fde047', hat: 'ninja', icon: '🥷' },
+            { id: 'lava', name: 'Magma Knight', price: 30000, shirt: '#dc2626', skin: '#fb923c', hat: 'horns', icon: '👹' },
+            { id: 'astro', name: 'Potato Astronaut', price: 150000, shirt: '#f8fafc', skin: '#38bdf8', hat: 'astro', icon: '👨‍🚀' },
+            { id: 'cyber', name: 'Cyber Mech', price: 900000, shirt: '#06b6d4', skin: '#0f172a', hat: 'visor', icon: '🤖' },
+            { id: 'koning', name: 'Celestial Spud God', price: 5000000, shirt: '#7e22ce', skin: '#facc15', hat: 'crown', icon: '🤴' }
+        ];
+
+        const TRAILS = [
+            { id: 'stoom', name: 'White Steam Cloud', price: 0, colors: ['#ffffff', '#cbd5e1', '#94a3b8'], icon: '💨' },
+            { id: 'friet', name: 'Golden Fry Fire', price: 750, colors: ['#fef08a', '#f59e0b', '#ea580c'], icon: '🔥' },
+            { id: 'oorlog', name: 'Ketchup & Mayo', price: 5000, colors: ['#ef4444', '#fef9c3', '#dc2626'], icon: '🥫' },
+            { id: 'radio', name: 'Radioactive Green', price: 30000, colors: ['#bef264', '#84cc16', '#22c55e'], icon: '☢️' },
+            { id: 'cyber', name: 'Cyber Neon Pulse', price: 250000, colors: ['#22d3ee', '#3b82f6', '#ec4899'], icon: '⚡' },
+            { id: 'regenboog', name: 'Rainbow Galaxy Mash', price: 1500000, colors: ['#ef4444', '#f59e0b', '#22c55e', '#3b82f6', '#a855f7'], icon: '🌈' }
+        ];
+
+        const ZONES = [
+            { min: 0, name: '🌱 Ground Level', skyTop: null, skyBot: null },
+            { min: 250, name: '☁️ Cloud Layer', skyTop: '#0284c7', skyBot: '#7dd3fc' },
+            { min: 1000, name: '🍟 Fry Stratosphere', skyTop: '#1e3a8a', skyBot: '#3b82f6' },
+            { min: 5000, name: '🌌 Cosmic Mash', skyTop: '#0f172a', skyBot: '#312e81' },
+            { min: 25000, name: '🪐 Potato Milky Way', skyTop: '#090d16', skyBot: '#4c1d95' },
+            { min: 100000, name: '👑 Golden Spud Dimension', skyTop: '#451a03', skyBot: '#b45309' }
+        ];
+
+        const PROMO_CODES = {
+            'POTATO2026': { coins: 500, desc: 'Welcome Bonus: +500 Spud Coins!' },
+            'SPUD2026': { coins: 500, desc: 'Welcome Bonus: +500 Spud Coins!' },
+            'FRIES': { coins: 1500, desc: 'Extra Crispy: +1,500 Spud Coins!' },
+            'PORTAL': { coins: 5000, desc: 'Portal Explorer: +5,000 Spud Coins!' },
+            'MEGA': { coins: 15000, desc: 'MEGA BOOST: +15,000 Spud Coins!' }
+        };
+
+        const QUESTS = [
+            { id: 0, title: 'Eat 15 potatoes', type: 'eaten', target: 15, reward: 100 },
+            { id: 1, title: 'Reach 120 meters altitude', type: 'height', target: 120, reward: 250 },
+            { id: 2, title: 'Hatch 1 pet egg', type: 'eggs', target: 1, reward: 600 },
+            { id: 3, title: 'Reach 800 meters altitude', type: 'height', target: 800, reward: 2500 },
+            { id: 4, title: 'Perform 1 Rebirth to unlock Volcano Portal!', type: 'rebirths', target: 1, reward: 10000 },
+            { id: 5, title: 'Reach 5,000 meters (Cosmic Mash!)', type: 'height', target: 5000, reward: 35000 },
+            { id: 6, title: 'Perform 3 Rebirths to unlock Cyber City!', type: 'rebirths', target: 3, reward: 250000 },
+            { id: 7, title: 'Reach 25,000 meters altitude', type: 'height', target: 25000, reward: 1000000 }
+        ];
+
+        let state = {
+            playerName: 'SpudHero_' + Math.floor(100 + Math.random() * 899),
+            currentArea: 'farmland',
+            unlockedAreas: ['farmland'],
+            coins: 0,
+            starch: 0,
+            maxAltitude: 0,
+            rebirths: 0,
+            ownedPotatoes: ['kriel'],
+            equippedPotato: 'kriel',
+            ownedPants: ['spijker'],
+            equippedPants: 'spijker',
+            ownedOutfits: ['boer'],
+            equippedOutfit: 'boer',
+            ownedTrails: ['stoom'],
+            equippedTrail: 'stoom',
+            pets: [],
+            usedCodes: [],
+            stats: { totalEaten: 0, totalEggs: 0, totalBlasts: 0 },
+            questIndex: 0,
+            soundEnabled: true,
+            autoEat: false
+        };
+
+        function saveGame() {
+            try {
+                localStorage.setItem('aardappel_sim_save_v2', JSON.stringify(state));
+            } catch (e) {}
+        }
+
+        function loadGame() {
+            try {
+                const raw = localStorage.getItem('aardappel_sim_save_v2') || localStorage.getItem('aardappel_sim_save_v1');
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    state = { ...state, ...parsed, stats: { ...state.stats, ...(parsed.stats || {}) } };
+                    if (!Array.isArray(state.unlockedAreas) || state.unlockedAreas.length === 0) {
+                        state.unlockedAreas = ['farmland'];
+                    }
+                    AREAS.forEach(a => {
+                        if (state.rebirths >= a.reqRebirths && !state.unlockedAreas.includes(a.id)) {
+                            state.unlockedAreas.push(a.id);
+                        }
+                    });
+                    if (!state.unlockedAreas.includes(state.currentArea)) {
+                        state.currentArea = 'farmland';
+                    }
+                }
+            } catch (e) {}
+        }
+
+        function getCurrentAreaObj() {
+            return AREAS.find(a => a.id === state.currentArea) || AREAS[0];
+        }
+
+        function getAllServersList() {
+            const list = [...(window.DEFAULT_SERVERS || [])];
+            if (window.mpState && Array.isArray(window.mpState.customServers)) {
+                window.mpState.customServers.forEach(cs => {
+                    if (!list.some(s => s.id === cs.id)) list.push(cs);
+                });
+            }
+            if (window.mpState && window.mpState.allPresence) {
+                Object.values(window.mpState.allPresence).forEach(p => {
+                    if (p.serverId && !list.some(s => s.id === p.serverId)) {
+                        list.push({ id: p.serverId, name: p.serverName || `Custom Server (${p.serverId.slice(-4)})` });
+                    }
+                });
+            }
+            return list;
+        }
+
+        function getPlayersInServer(serverId) {
+            const list = [];
+            const myId = window.mpState?.userId || 'local_me';
+            const presenceMap = window.mpState?.allPresence || {};
+
+            Object.entries(presenceMap).forEach(([id, p]) => {
+                if (p.serverId === serverId && id !== myId) {
+                    list.push({ id, ...p, isMe: false });
+                }
+            });
+
+            if ((window.mpState?.currentServerId || 'server-1') === serverId) {
+                list.push({
+                    id: myId,
+                    name: state.playerName,
+                    serverId: serverId,
+                    area: state.currentArea,
+                    x: player.x,
+                    altitude: player.altitude,
+                    maxAltitude: state.maxAltitude,
+                    rebirths: state.rebirths,
+                    starch: state.starch,
+                    cap: getMaxCapacity(),
+                    outfit: state.equippedOutfit,
+                    pants: state.equippedPants,
+                    potato: state.equippedPotato,
+                    petIcons: getEquippedPets().map(pt => pt.icon),
+                    mode: player.mode,
+                    isMe: true
+                });
+            }
+            return list;
+        }
+
+        function renderWebsiteAndServers() {
+            const nameInput = document.getElementById('playerNameInput');
+            if (nameInput && document.activeElement !== nameInput) {
+                nameInput.value = state.playerName;
+            }
+
+            document.getElementById('siteStatCoins').textContent = formatNum(state.coins);
+            document.getElementById('siteStatRebirths').textContent = state.rebirths;
+            document.getElementById('siteStatBest').textContent = `${formatNum(state.maxAltitude)} m`;
+
+            const servers = getAllServersList();
+            const totalOnline = Math.max(1, Object.keys(window.mpState?.allPresence || {}).length || 1);
+            document.getElementById('siteOnlineCountBadge').textContent = `● ${totalOnline} Online`;
+
+            const maxCap = window.MAX_PLAYERS_PER_SERVER || 12;
+            const grid = document.getElementById('serverListGrid');
+            if (grid) {
+                grid.innerHTML = servers.map(srv => {
+                    const players = getPlayersInServer(srv.id);
+                    const count = players.length;
+                    const isFull = count >= maxCap;
+                    const isCurrent = (window.mpState?.currentServerId || 'server-1') === srv.id;
+
+                    return `
+                    <div class="bg-slate-800/90 border-2 ${isCurrent ? 'border-emerald-400' : 'border-slate-700'} rounded-2xl p-4 flex flex-col justify-between gap-3">
+                        <div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="font-black text-white text-sm truncate">${srv.name}</span>
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-black ${isFull ? 'bg-rose-500/20 text-rose-300' : 'bg-emerald-500/20 text-emerald-300'}">
+                                    ${count}/${maxCap} Players
+                                </span>
+                            </div>
+                            <div class="mt-2.5 flex flex-wrap gap-1.5 min-h-[34px]">
+                                ${players.length === 0
+                                    ? `<span class="text-xs text-slate-500 font-bold italic">Empty server — be the first to join!</span>`
+                                    : players.slice(0, 6).map(pl => `
+                                        <span class="bg-slate-900 border border-slate-700 px-2 py-0.5 rounded-lg text-[11px] font-bold ${pl.isMe ? 'text-amber-300 border-amber-500/50' : 'text-slate-200'}">
+                                            ${pl.isMe ? '⭐ ' : '🥔 '}${escapeHtml(pl.name || 'Player')}
+                                        </span>
+                                    `).join('')
+                                }
+                                ${players.length > 6 ? `<span class="text-xs text-slate-400 font-bold">+${players.length - 6} more</span>` : ''}
+                            </div>
+                        </div>
+
+                        <button onclick="joinServer('${srv.id}', '${escapeHtml(srv.name)}')" ${isFull && !isCurrent ? 'disabled' : ''} class="rbx-btn w-full py-2.5 font-black text-sm ${isCurrent ? 'bg-amber-400 text-slate-950' : 'bg-emerald-500 text-white'}">
+                            ${isCurrent ? '▶ PLAY IN THIS SERVER' : isFull ? 'SERVER FULL (12/12)' : 'JOIN SERVER'}
+                        </button>
+                    </div>`;
+                }).join('');
+            }
+
+            const worldGrid = document.getElementById('siteWorldsPreview');
+            if (worldGrid) {
+                worldGrid.innerHTML = AREAS.map(a => {
+                    const unlocked = state.rebirths >= a.reqRebirths;
+                    return `
+                    <div class="bg-slate-800/80 border-2 ${unlocked ? 'border-amber-400/70' : 'border-slate-700'} rounded-2xl p-3.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-3xl">${a.icon}</span>
+                            <span class="text-[11px] font-black px-2 py-0.5 rounded-full ${unlocked ? 'bg-emerald-500/20 text-emerald-300' : 'bg-purple-500/20 text-purple-300'}">
+                                ${a.reqRebirths === 0 ? 'Starter World' : `${a.reqRebirths} Rebirths`}
+                            </span>
+                        </div>
+                        <div class="font-black text-white text-base mt-2">${a.name}</div>
+                        <p class="text-xs text-slate-400 font-semibold mt-1">${a.desc}</p>
+                    </div>`;
+                }).join('');
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+
+        function savePlayerName() {
+            const inp = document.getElementById('playerNameInput');
+            const clean = (inp.value || '').trim().slice(0, 16);
+            if (clean) {
+                state.playerName = clean;
+                saveGame();
+                renderWebsiteAndServers();
+                if (typeof window.broadcastPlayerState === 'function') window.broadcastPlayerState();
+                showToast(`Player name updated to ${state.playerName}!`, 'bg-emerald-600');
+            }
+        }
+
+        function joinServer(serverId, serverName) {
+            savePlayerNameSilent();
+            if (window.mpState) {
+                window.mpState.currentServerId = serverId;
+                window.mpState.remotePlayers = {};
+            }
+            document.getElementById('websiteOverlay').classList.add('hidden');
+            updateHUD();
+            if (typeof window.broadcastPlayerState === 'function') window.broadcastPlayerState();
+            showToast(`Joined ${serverName || serverId}!`, 'bg-emerald-600');
+        }
+
+        function quickPlayServer() {
+            savePlayerNameSilent();
+            const servers = getAllServersList();
+            const maxCap = window.MAX_PLAYERS_PER_SERVER || 12;
+            const target = servers.find(s => getPlayersInServer(s.id).length < maxCap) || servers[0];
+            joinServer(target.id, target.name);
+        }
+
+        function createCustomServer() {
+            const num = getAllServersList().length + 1;
+            const id = 'server-custom-' + Date.now().toString(36);
+            const name = `Server #${num} — ${state.playerName}'s Room`;
+            if (window.mpState) {
+                window.mpState.customServers.push({ id, name });
+            }
+            joinServer(id, name);
+        }
+
+        function refreshServerBrowser() {
+            renderWebsiteAndServers();
+            showToast('Server list refreshed!', 'bg-sky-600');
+        }
+
+        function openWebsiteOverlay() {
+            renderWebsiteAndServers();
+            document.getElementById('websiteOverlay').classList.remove('hidden');
+        }
+
+        function savePlayerNameSilent() {
+            const inp = document.getElementById('playerNameInput');
+            if (inp) {
+                const clean = (inp.value || '').trim().slice(0, 16);
+                if (clean) {
+                    state.playerName = clean;
+                    saveGame();
+                }
+            }
+        }
+
+        window.getLocalPresencePayload = function () {
+            return {
+                name: state.playerName,
+                serverId: window.mpState?.currentServerId || 'server-1',
+                serverName: (getAllServersList().find(s => s.id === (window.mpState?.currentServerId || 'server-1')) || {}).name || 'Server #1',
+                area: state.currentArea,
+                x: Math.round(player.x),
+                altitude: Math.round(player.altitude),
+                maxAltitude: Math.round(state.maxAltitude),
+                rebirths: state.rebirths,
+                starch: Math.round(state.starch),
+                cap: Math.round(getMaxCapacity()),
+                outfit: state.equippedOutfit,
+                pants: state.equippedPants,
+                potato: state.equippedPotato,
+                petIcons: getEquippedPets().map(pt => pt.icon),
+                mode: player.mode,
+                updatedAt: Date.now()
+            };
+        };
+
+        window.onMultiplayerSync = function () {
+            if (!document.getElementById('websiteOverlay').classList.contains('hidden')) {
+                renderWebsiteAndServers();
+            }
+            updateMultiplayerHUD();
+        };
+
+        function updateMultiplayerHUD() {
+            const serverId = window.mpState?.currentServerId || 'server-1';
+            const srvObj = getAllServersList().find(s => s.id === serverId) || { name: 'Server #1' };
+            const shortName = srvObj.name.split('—')[0].trim();
+            const players = getPlayersInServer(serverId);
+            const maxCap = window.MAX_PLAYERS_PER_SERVER || 12;
+
+            document.getElementById('hudServerBadge').textContent = `${shortName} (${players.length}/${maxCap})`;
+            document.getElementById('serverPlayerCount').textContent = players.length;
+
+            players.sort((a, b) => (b.maxAltitude || 0) - (a.maxAltitude || 0));
+
+            const lbEl = document.getElementById('liveLeaderboardList');
+            if (lbEl) {
+                lbEl.innerHTML = players.map((pl, idx) => {
+                    const areaObj = AREAS.find(a => a.id === pl.area) || AREAS[0];
+                    return `
+                    <div class="flex items-center justify-between gap-1 px-1.5 py-1 rounded-lg ${pl.isMe ? 'bg-amber-500/25 border border-amber-400/50' : 'bg-slate-800/70'}">
+                        <div class="flex items-center gap-1 truncate">
+                            <span class="text-[10px] font-black text-slate-400">#${idx + 1}</span>
+                            <span title="${areaObj.name}">${areaObj.icon}</span>
+                            <span class="font-extrabold truncate ${pl.isMe ? 'text-amber-300' : 'text-white'}">${escapeHtml(pl.name || 'Player')}</span>
+                        </div>
+                        <span class="font-black text-sky-300 shrink-0">${formatNum(pl.maxAltitude || 0)}m</span>
+                    </div>`;
+                }).join('');
+            }
+        }
+
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playSound(type) {
+            if (!state.soundEnabled) return;
+            try {
+                initAudio();
+                const now = audioCtx.currentTime;
+
+                if (type === 'eat') {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(180 + Math.random() * 90, now);
+                    osc.frequency.exponentialRampToValueAtTime(65, now + 0.09);
+                    gain.gain.setValueAtTime(0.22, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.09);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.09);
+                } else if (type === 'blast') {
+                    const osc = audioCtx.createOscillator();
+                    const osc2 = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sawtooth';
+                    osc2.type = 'square';
+                    osc.frequency.setValueAtTime(115, now);
+                    osc.frequency.exponentialRampToValueAtTime(42, now + 0.55);
+                    osc2.frequency.setValueAtTime(58, now);
+                    osc2.frequency.exponentialRampToValueAtTime(28, now + 0.55);
+
+                    gain.gain.setValueAtTime(0.32, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.6);
+
+                    osc.connect(gain);
+                    osc2.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc2.start(now);
+                    osc.stop(now + 0.6);
+                    osc2.stop(now + 0.6);
+                } else if (type === 'coin') {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(987.77, now);
+                    osc.frequency.setValueAtTime(1318.51, now + 0.06);
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                } else if (type === 'buy') {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(659.25, now + 0.07);
+                    osc.frequency.setValueAtTime(783.99, now + 0.14);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.3);
+                } else if (type === 'hatch' || type === 'portal') {
+                    const notes = type === 'portal' ? [392.00, 523.25, 659.25, 987.77] : [523.25, 659.25, 783.99, 1046.50];
+                    notes.forEach((freq, i) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, now + i * 0.09);
+                        gain.gain.setValueAtTime(0.22, now + i * 0.09);
+                        gain.gain.exponentialRampToValueAtTime(0.01, now + i * 0.09 + 0.35);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now + i * 0.09);
+                        osc.stop(now + i * 0.09 + 0.35);
+                    });
+                }
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            document.getElementById('btnSound').textContent = state.soundEnabled ? '🔊' : '🔇';
+            saveGame();
+        }
+
+        function formatNum(n) {
+            if (n < 1000) return Math.floor(n).toLocaleString('en-US');
+            const suffixes = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi'];
+            const tier = Math.floor(Math.log10(n) / 3);
+            if (tier >= suffixes.length) return n.toExponential(2);
+            const scaled = n / Math.pow(1000, tier);
+            return scaled.toFixed(scaled < 10 ? 2 : 1) + suffixes[tier];
+        }
+
+        function getEquippedPotato() { return POTATOES.find(p => p.id === state.equippedPotato) || POTATOES[0]; }
+        function getEquippedPants() { return PANTS.find(p => p.id === state.equippedPants) || PANTS[0]; }
+        function getEquippedOutfit() { return OUTFITS.find(o => o.id === state.equippedOutfit) || OUTFITS[0]; }
+        function getEquippedTrail() { return TRAILS.find(t => t.id === state.equippedTrail) || TRAILS[0]; }
+        function getEquippedPets() { return state.pets.filter(p => p.equipped); }
+
+        function getPetMultiplier() {
+            const eq = getEquippedPets();
+            if (eq.length === 0) return 1;
+            let bonus = 0;
+            eq.forEach(p => { bonus += (p.mult - 1); });
+            return 1 + bonus;
+        }
+
+        function getRebirthMultiplier() { return 1 + (state.rebirths * 0.85); }
+        function getAreaBonusMultiplier() {
+            const idx = AREAS.findIndex(a => a.id === state.currentArea);
+            return 1 + Math.max(0, idx) * 0.35;
+        }
+        function getTotalMultiplier() { return getPetMultiplier() * getRebirthMultiplier() * getAreaBonusMultiplier(); }
+        function getStarchPerBite() { return Math.round(getEquippedPotato().starch * getTotalMultiplier()); }
+        function getMaxCapacity() { return Math.round(getEquippedPants().cap * (1 + state.rebirths * 0.3)); }
+        function getRebirthCost() { return Math.round(12000 * Math.pow(3.4, state.rebirths)); }
+
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        });
+
+        const player = {
+            x: 0,
+            altitude: 0,
+            vy: 0,
+            mode: 'GROUND',
+            eatAnim: 0,
+            squish: 0,
+            flightPeak: 0,
+            flightBonusCoins: 0,
+            facing: 1
+        };
+
+        let particles = [];
+        let floatingTexts = [];
+        let collectibles = [];
+        let clouds = [];
+        let stars = [];
+        let screenShake = 0;
+        let holdingEat = false;
+        let eatCooldown = 0;
+
+        function initEnvironment() {
+            clouds = [];
+            for (let i = 0; i < 18; i++) {
+                clouds.push({
+                    x: Math.random() * 2000 - 1000,
+                    alt: 80 + i * 240 + Math.random() * 100,
+                    scale: 0.7 + Math.random() * 0.9,
+                    speed: (Math.random() - 0.5) * 18
+                });
+            }
+            stars = [];
+            for (let i = 0; i < 90; i++) {
+                stars.push({
+                    rx: Math.random(),
+                    ry: Math.random(),
+                    size: 1.5 + Math.random() * 2.5,
+                    twinkle: Math.random() * Math.PI * 2
+                });
+            }
+        }
+        initEnvironment();
+
+        function generateSkyCollectibles(estimatedMaxAlt) {
+            collectibles = [];
+            const top = Math.max(300, estimatedMaxAlt * 1.2);
+            const count = Math.min(80, Math.floor(top / 35));
+            for (let i = 1; i <= count; i++) {
+                const alt = (top / count) * i;
+                const isGoldenFry = i % 4 === 0;
+                collectibles.push({
+                    x: Math.sin(i * 0.9) * 140 + (Math.random() - 0.5) * 80,
+                    alt: alt,
+                    type: isGoldenFry ? 'fry' : 'coin',
+                    collected: false,
+                    bob: Math.random() * Math.PI * 2
+                });
+            }
+        }
+
+        function spawnFloatingText(text, x, y, color = '#fde047', size = 20) {
+            floatingTexts.push({ text, x, y, vy: -65, alpha: 1, color, size });
+        }
+
+        function spawnParticles(x, y, count, colors, speedScale = 1, upward = false) {
+            for (let i = 0; i < count; i++) {
+                const angle = upward
+                    ? (-Math.PI / 2) + (Math.random() - 0.5) * 1.2
+                    : (Math.PI / 2) + (Math.random() - 0.5) * 1.1;
+                const spd = (80 + Math.random() * 220) * speedScale;
+                particles.push({
+                    x: x + (Math.random() - 0.5) * 26,
+                    y: y + (Math.random() - 0.5) * 14,
+                    vx: Math.cos(angle) * spd + (Math.random() - 0.5) * 90,
+                    vy: Math.sin(angle) * spd,
+                    size: 6 + Math.random() * 12,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    life: 0.45 + Math.random() * 0.45,
+                    maxLife: 0.9
+                });
+            }
+        }
+
+        function eatPotato() {
+            if (player.mode !== 'GROUND') return;
+            const cap = getMaxCapacity();
+            if (state.starch >= cap) {
+                spawnFloatingText('BELLY FULL! PRESS BLAST OFF!', width / 2 + player.x, height * 0.42, '#fb7185', 22);
+                player.squish = 0.25;
+                return;
+            }
+
+            const gain = getStarchPerBite();
+            state.starch = Math.min(cap, state.starch + gain);
+            state.stats.totalEaten += 1;
+
+            player.eatAnim = 1.0;
+            player.squish = 0.22;
+            playSound('eat');
+
+            const pColor = getEquippedPotato().color;
+            spawnParticles(width / 2 + player.x, height * 0.62, 6, [pColor, '#fef08a'], 0.6, true);
+            spawnFloatingText(`+${formatNum(gain)} Starch!`, width / 2 + player.x + (Math.random() - 0.5) * 60, height * 0.48, '#bef264', 21);
+
+            checkQuests();
+            updateHUD();
+        }
+
+        function startHoldingEat(e) {
+            if (e) e.preventDefault();
+            holdingEat = true;
+            if (eatCooldown <= 0) {
+                eatPotato();
+                eatCooldown = 0.14;
+            }
+        }
+
+        function stopHoldingEat() { holdingEat = false; }
+
+        function toggleAutoEat() {
+            state.autoEat = !state.autoEat;
+            const el = document.getElementById('autoEatStatus');
+            el.textContent = state.autoEat ? 'ON' : 'OFF';
+            el.className = state.autoEat ? 'text-lime-400' : 'text-rose-400';
+            saveGame();
+        }
+
+        function triggerBlast() {
+            if (player.mode !== 'GROUND') return;
+            if (state.starch <= 0) {
+                showToast('Eat potatoes first to build up starch! 🥔', 'bg-rose-500');
+                return;
+            }
+
+            player.mode = 'BLASTING';
+            player.flightPeak = 0;
+            player.flightBonusCoins = 0;
+            state.stats.totalBlasts += 1;
+
+            const estHeight = Math.pow(state.starch, 0.88) * 3.2;
+            generateSkyCollectibles(estHeight);
+
+            screenShake = 18;
+            playSound('blast');
+            spawnParticles(width / 2 + player.x, height * 0.72, 35, getEquippedTrail().colors, 1.6, false);
+
+            document.getElementById('flightBanner').classList.remove('hidden');
+            updateHUD();
+        }
+
+        function finishFlightAndReward() {
+            player.mode = 'GROUND';
+            player.altitude = 0;
+            player.vy = 0;
+            player.squish = 0.35;
+
+            document.getElementById('flightBanner').classList.add('hidden');
+
+            const heightCoins = Math.floor(Math.pow(player.flightPeak, 1.08) * 0.65 * getTotalMultiplier());
+            const totalEarned = Math.max(5, heightCoins + player.flightBonusCoins);
+
+            state.coins += totalEarned;
+            if (player.flightPeak > state.maxAltitude) {
+                state.maxAltitude = Math.floor(player.flightPeak);
+                showToast(`🏆 NEW ALTITUDE RECORD: ${formatNum(state.maxAltitude)}m!`, 'bg-amber-500');
+            }
+
+            playSound('coin');
+            spawnFloatingText(`+${formatNum(totalEarned)} Spud Coins! 🪙`, width / 2 + player.x, height * 0.45, '#fde047', 28);
+            showToast(`Flight complete! Altitude: ${formatNum(Math.floor(player.flightPeak))}m (+${formatNum(totalEarned)} 🪙)`, 'bg-emerald-600');
+
+            checkQuests();
+            saveGame();
+            updateHUD();
+        }
+
+        const keys = {};
+        window.addEventListener('keydown', (e) => {
+            if (document.activeElement.tagName === 'INPUT') return;
+            keys[e.code] = true;
+            if (e.code === 'Space') {
+                e.preventDefault();
+                if (!holdingEat) startHoldingEat();
+            }
+            if (e.code === 'KeyF' || e.code === 'Enter') {
+                triggerBlast();
+            }
+        });
+        window.addEventListener('keyup', (e) => {
+            keys[e.code] = false;
+            if (e.code === 'Space') stopHoldingEat();
+        });
+
+        let pointerDownX = null;
+        canvas.addEventListener('pointerdown', (e) => {
+            pointerDownX = e.clientX;
+            if (player.mode === 'GROUND') {
+                const portalX = Math.min(width - 75, width * 0.84);
+                const portalY = height * 0.74 - 65;
+                if (Math.hypot(e.clientX - portalX, e.clientY - portalY) < 65) {
+                    openModal('portals');
+                    return;
+                }
+                eatPotato();
+            }
+        });
+        canvas.addEventListener('pointermove', (e) => {
+            if (pointerDownX !== null) {
+                const dx = e.clientX - pointerDownX;
+                player.x = Math.max(-width * 0.36, Math.min(width * 0.36, player.x + dx * 1.1));
+                pointerDownX = e.clientX;
+            }
+        });
+        window.addEventListener('pointerup', () => { pointerDownX = null; });
+
+        let lastTime = performance.now();
+
+        function update(dt) {
+            if (eatCooldown > 0) eatCooldown -= dt;
+            if (player.mode === 'GROUND' && (holdingEat || state.autoEat) && eatCooldown <= 0) {
+                eatPotato();
+                eatCooldown = state.autoEat && !holdingEat ? 0.22 : 0.12;
+            }
+
+            if (player.eatAnim > 0) player.eatAnim = Math.max(0, player.eatAnim - dt * 4.5);
+            if (player.squish > 0) player.squish = Math.max(0, player.squish - dt * 1.8);
+            if (screenShake > 0) screenShake = Math.max(0, screenShake - dt * 45);
+
+            const moveSpeed = player.mode === 'GROUND' ? 240 : 380;
+            if (keys['ArrowLeft'] || keys['KeyA']) {
+                player.x -= moveSpeed * dt;
+                player.facing = -1;
+            }
+            if (keys['ArrowRight'] || keys['KeyD']) {
+                player.x += moveSpeed * dt;
+                player.facing = 1;
+            }
+            player.x = Math.max(-width * 0.36, Math.min(width * 0.36, player.x));
+
+            const serverId = window.mpState?.currentServerId || 'server-1';
+            const remoteMap = window.mpState?.remotePlayers || {};
+            const livePlayers = getPlayersInServer(serverId).filter(p => !p.isMe);
+            const activeIds = new Set(livePlayers.map(p => p.id));
+
+            Object.keys(remoteMap).forEach(id => {
+                if (!activeIds.has(id)) delete remoteMap[id];
+            });
+
+            livePlayers.forEach(lp => {
+                if (!remoteMap[lp.id]) {
+                    remoteMap[lp.id] = { ...lp, renderX: lp.x || 0, renderAlt: lp.altitude || 0 };
+                } else {
+                    const rp = remoteMap[lp.id];
+                    Object.assign(rp, lp);
+                    rp.renderX += ((lp.x || 0) - rp.renderX) * Math.min(1, dt * 8);
+                    rp.renderAlt += ((lp.altitude || 0) - rp.renderAlt) * Math.min(1, dt * 8);
+                }
+            });
+
+            if (player.mode === 'BLASTING') {
+                const burnRate = Math.max(12, state.starch * 1.45 + 18) * dt;
+                state.starch = Math.max(0, state.starch - burnRate);
+
+                const targetVy = 140 + Math.pow(state.starch + 10, 0.72) * 16;
+                player.vy += (targetVy - player.vy) * Math.min(1, dt * 8);
+                player.altitude += player.vy * dt;
+
+                if (player.altitude > player.flightPeak) {
+                    player.flightPeak = player.altitude;
+                }
+
+                const trailColors = getEquippedTrail().colors;
+                spawnParticles(width / 2 + player.x, height * 0.68, 3, trailColors, 1.2, false);
+
+                collectibles.forEach(c => {
+                    if (!c.collected && Math.abs(c.alt - player.altitude) < 35 && Math.abs(c.x - player.x) < 65) {
+                        c.collected = true;
+                        const val = Math.max(2, Math.floor((c.type === 'fry' ? 15 : 5) * (1 + player.altitude / 250) * getTotalMultiplier()));
+                        player.flightBonusCoins += val;
+                        playSound('coin');
+                        spawnFloatingText(`+${formatNum(val)} 🪙`, width / 2 + player.x, height * 0.52, '#fde047', 19);
+                    }
+                });
+
+                document.getElementById('flightLiveHeight').textContent = `${formatNum(Math.floor(player.altitude))} m`;
+                const estCoins = Math.floor(Math.pow(player.flightPeak, 1.08) * 0.65 * getTotalMultiplier()) + player.flightBonusCoins;
+                document.getElementById('flightRewardPreview').textContent = `+${formatNum(estCoins)} Spud Coins earned!`;
+
+                if (state.starch <= 0) {
+                    player.mode = 'FALLING';
+                    player.vy = 40;
+                }
+                updateHUD();
+            } else if (player.mode === 'FALLING') {
+                const gravity = Math.max(280, player.altitude * 1.65);
+                player.vy -= gravity * dt;
+                player.altitude += player.vy * dt;
+
+                document.getElementById('flightLiveHeight').textContent = `${formatNum(Math.max(0, Math.floor(player.altitude)))} m`;
+
+                if (player.altitude <= 0) {
+                    finishFlightAndReward();
+                }
+                updateHUD();
+            }
+
+            clouds.forEach(c => {
+                c.x += c.speed * dt;
+                if (c.x > width + 300) c.x = -300;
+                if (c.x < -300) c.x = width + 300;
+            });
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.life -= dt;
+                if (p.life <= 0) particles.splice(i, 1);
+            }
+
+            for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                const ft = floatingTexts[i];
+                ft.y += ft.vy * dt;
+                ft.alpha -= dt * 1.1;
+                if (ft.alpha <= 0) floatingTexts.splice(i, 1);
+            }
+        }
+
+        function getCurrentZone(alt) {
+            let current = ZONES[0];
+            for (const z of ZONES) {
+                if (alt >= z.min) current = z;
+            }
+            return current;
+        }
+
+        function draw() {
+            ctx.save();
+
+            if (screenShake > 0) {
+                const sx = (Math.random() - 0.5) * screenShake;
+                const sy = (Math.random() - 0.5) * screenShake;
+                ctx.translate(sx, sy);
+            }
+
+            const area = getCurrentAreaObj();
+            const zone = getCurrentZone(player.altitude);
+
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, height);
+            skyGrad.addColorStop(0, zone.skyTop || area.skyTop);
+            skyGrad.addColorStop(1, zone.skyBot || area.skyBot);
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, width, height);
+
+            if (player.altitude > 900 || area.id === 'galaxy' || area.id === 'cyber') {
+                const starAlpha = (area.id === 'galaxy' || area.id === 'cyber') ? 0.75 : Math.min(1, (player.altitude - 900) / 1500);
+                stars.forEach(s => {
+                    s.twinkle += 0.04;
+                    ctx.fillStyle = `rgba(255, 255, 255, ${starAlpha * (0.5 + 0.5 * Math.sin(s.twinkle))})`;
+                    ctx.beginPath();
+                    ctx.arc(s.rx * width, s.ry * height, s.size, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+            }
+
+            const pxPerMeter = 3.2;
+            const groundScreenY = height * 0.74 + player.altitude * pxPerMeter;
+
+            clouds.forEach(c => {
+                const screenY = groundScreenY - c.alt * pxPerMeter;
+                if (screenY > -150 && screenY < height + 150) {
+                    drawCloud(width / 2 + c.x, screenY, c.scale);
+                }
+            });
+
+            ZONES.forEach(z => {
+                if (z.min > 0) {
+                    const lineY = groundScreenY - z.min * pxPerMeter;
+                    if (lineY > -60 && lineY < height + 60) {
+                        ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+                        ctx.setLineDash([12, 10]);
+                        ctx.lineWidth = 3;
+                        ctx.beginPath();
+                        ctx.moveTo(0, lineY);
+                        ctx.lineTo(width, lineY);
+                        ctx.stroke();
+                        ctx.setLineDash([]);
+
+                        ctx.fillStyle = 'rgba(15, 23, 42, 0.75)';
+                        ctx.beginPath();
+                        ctx.roundRect(width / 2 - 140, lineY - 18, 280, 36, 18);
+                        ctx.fill();
+
+                        ctx.fillStyle = '#fde047';
+                        ctx.font = '800 15px Fredoka';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(`${z.name} — ${z.min.toLocaleString('en-US')}m`, width / 2, lineY + 5);
+                    }
+                }
+            });
+
+            collectibles.forEach(c => {
+                if (c.collected) return;
+                const cy = groundScreenY - c.alt * pxPerMeter;
+                if (cy > -50 && cy < height + 50) {
+                    c.bob += 0.08;
+                    const cx = width / 2 + c.x;
+                    const offsetY = Math.sin(c.bob) * 6;
+                    ctx.font = '28px Fredoka';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(c.type === 'fry' ? '🍟' : '🪙', cx, cy + offsetY);
+                }
+            });
+
+            if (groundScreenY < height + 300) {
+                drawAreaGround(groundScreenY, area);
+            }
+
+            particles.forEach(p => {
+                ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            ctx.globalAlpha = 1;
+
+            const remotePlayers = Object.values(window.mpState?.remotePlayers || {});
+            remotePlayers.forEach((rp, idx) => {
+                if (rp.area !== state.currentArea) return;
+                const spreadOffset = ((idx % 2 === 0 ? 1 : -1) * (Math.floor(idx / 2) + 1) * 75);
+                const rx = width / 2 + (rp.renderX || 0) + spreadOffset;
+                const ry = groundScreenY - (rp.renderAlt || 0) * pxPerMeter;
+
+                if (ry > -180 && ry < height + 180) {
+                    drawRemotePlayer(rp, rx, ry);
+                }
+            });
+
+            const charX = width / 2 + player.x;
+            const charY = player.mode === 'GROUND' ? height * 0.74 : height * 0.62;
+            drawPetsList(getEquippedPets(), charX, charY);
+            drawRobloxCharacter({
+                x: charX,
+                y: charY,
+                outfitId: state.equippedOutfit,
+                pantsId: state.equippedPants,
+                potatoId: state.equippedPotato,
+                starch: state.starch,
+                cap: getMaxCapacity(),
+                eatAnim: player.eatAnim,
+                squish: player.squish,
+                mode: player.mode,
+                nameTag: `${state.playerName} (You)`,
+                rebirths: state.rebirths,
+                isLocal: true
+            });
+
+            floatingTexts.forEach(ft => {
+                ctx.globalAlpha = Math.max(0, ft.alpha);
+                ctx.font = `900 ${ft.size}px Fredoka`;
+                ctx.textAlign = 'center';
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 4;
+                ctx.strokeText(ft.text, ft.x, ft.y);
+                ctx.fillStyle = ft.color;
+                ctx.fillText(ft.text, ft.x, ft.y);
+            });
+            ctx.globalAlpha = 1;
+
+            ctx.restore();
+        }
+
+        function drawCloud(x, y, scale) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(scale, scale);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+            ctx.beginPath();
+            ctx.arc(0, 0, 34, 0, Math.PI * 2);
+            ctx.arc(30, -10, 42, 0, Math.PI * 2);
+            ctx.arc(68, 0, 32, 0, Math.PI * 2);
+            ctx.arc(-28, 6, 26, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawAreaGround(groundY, area) {
+            ctx.fillStyle = area.hillColor;
+            ctx.beginPath();
+            ctx.arc(width * 0.2, groundY + 20, 240, Math.PI, 0);
+            ctx.arc(width * 0.8, groundY + 30, 290, Math.PI, 0);
+            ctx.fill();
+
+            ctx.fillStyle = area.groundTop;
+            ctx.fillRect(0, groundY, width, 28);
+            ctx.fillStyle = area.groundMid;
+            ctx.fillRect(0, groundY + 28, width, 16);
+
+            ctx.fillStyle = area.soil;
+            ctx.fillRect(0, groundY + 44, width, height - groundY + 200);
+
+            const leftX = width * 0.13;
+            if (leftX > 45) {
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 3;
+                if (area.id === 'farmland') {
+                    ctx.fillStyle = '#dc2626';
+                    ctx.fillRect(leftX - 10, groundY - 75, 86, 75);
+                    ctx.strokeRect(leftX - 10, groundY - 75, 86, 75);
+                    ctx.beginPath();
+                    ctx.moveTo(leftX - 18, groundY - 75);
+                    ctx.lineTo(leftX + 33, groundY - 115);
+                    ctx.lineTo(leftX + 84, groundY - 75);
+                    ctx.closePath();
+                    ctx.fillStyle = '#991b1b';
+                    ctx.fill();
+                    ctx.stroke();
+                } else if (area.id === 'volcano') {
+                    ctx.beginPath();
+                    ctx.moveTo(leftX - 30, groundY);
+                    ctx.lineTo(leftX + 10, groundY - 95);
+                    ctx.lineTo(leftX + 50, groundY - 95);
+                    ctx.lineTo(leftX + 90, groundY);
+                    ctx.closePath();
+                    ctx.fillStyle = '#44403c';
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = '#f97316';
+                    ctx.fillRect(leftX + 12, groundY - 95, 36, 12);
+                } else if (area.id === 'cyber') {
+                    ctx.fillStyle = '#1e293b';
+                    ctx.fillRect(leftX, groundY - 120, 62, 120);
+                    ctx.strokeRect(leftX, groundY - 120, 62, 120);
+                    ctx.fillStyle = '#22d3ee';
+                    ctx.fillRect(leftX + 12, groundY - 100, 14, 80);
+                    ctx.fillRect(leftX + 36, groundY - 100, 14, 80);
+                } else {
+                    ctx.font = '68px Fredoka';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('🏆', leftX + 30, groundY - 10);
+                }
+            }
+
+            const padW = Math.min(width * 0.65, 520);
+            ctx.fillStyle = area.padColor;
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.roundRect(width / 2 - padW / 2, groundY - 8, padW, 18, 6);
+            ctx.fill();
+            ctx.stroke();
+
+            const portalX = Math.min(width - 75, width * 0.84);
+            const portalY = groundY - 65;
+            const t = performance.now() * 0.003;
+
+            ctx.fillStyle = '#334155';
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.roundRect(portalX - 44, groundY - 125, 88, 125, [44, 44, 4, 4]);
+            ctx.fill();
+            ctx.stroke();
+
+            const vortexGrad = ctx.createRadialGradient(portalX, portalY, 4, portalX, portalY, 36);
+            vortexGrad.addColorStop(0, '#ffffff');
+            vortexGrad.addColorStop(0.5, '#38bdf8');
+            vortexGrad.addColorStop(1, '#7c3aed');
+            ctx.fillStyle = vortexGrad;
+            ctx.beginPath();
+            ctx.ellipse(portalX, portalY, 30 + Math.sin(t) * 2, 46, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+            ctx.beginPath();
+            ctx.roundRect(portalX - 54, groundY - 154, 108, 24, 10);
+            ctx.fill();
+            ctx.fillStyle = '#38bdf8';
+            ctx.font = '900 11px Fredoka';
+            ctx.textAlign = 'center';
+            ctx.fillText('🌀 PORTALS', portalX, groundY - 138);
+        }
+
+        function drawPetsList(petsArr, charX, charY) {
+            if (!Array.isArray(petsArr) || petsArr.length === 0) return;
+            const t = performance.now() * 0.004;
+            petsArr.forEach((pet, idx) => {
+                const icon = typeof pet === 'string' ? pet : pet.icon;
+                const angle = t + idx * ((Math.PI * 2) / Math.max(1, petsArr.length));
+                const px = charX + Math.cos(angle) * 78;
+                const py = charY - 68 + Math.sin(t * 2 + idx) * 12;
+
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+                ctx.beginPath();
+                ctx.arc(px, py, 20, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.font = '30px Fredoka';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(icon, px, py);
+            });
+        }
+
+        function drawRemotePlayer(rp, rx, ry) {
+            ctx.save();
+            ctx.globalAlpha = 0.94;
+            if (Array.isArray(rp.petIcons)) {
+                drawPetsList(rp.petIcons, rx, ry);
+            }
+            drawRobloxCharacter({
+                x: rx,
+                y: ry,
+                outfitId: rp.outfit || 'boer',
+                pantsId: rp.pants || 'spijker',
+                potatoId: rp.potato || 'kriel',
+                starch: rp.starch || 0,
+                cap: rp.cap || 50,
+                eatAnim: 0,
+                squish: 0,
+                mode: rp.mode || 'GROUND',
+                nameTag: rp.name || 'Player',
+                rebirths: rp.rebirths || 0,
+                isLocal: false
+            });
+            ctx.restore();
+        }
+
+        function drawRobloxCharacter(cfg) {
+            const outfit = OUTFITS.find(o => o.id === cfg.outfitId) || OUTFITS[0];
+            const pants = PANTS.find(p => p.id === cfg.pantsId) || PANTS[0];
+            const potato = POTATOES.find(p => p.id === cfg.potatoId) || POTATOES[0];
+
+            const fullness = Math.min(1, (cfg.starch || 0) / Math.max(1, cfg.cap || 50));
+            const bellyExpand = fullness * 36;
+
+            ctx.save();
+            ctx.translate(cfg.x, cfg.y);
+
+            const scaleX = 1 + (cfg.squish || 0) * 0.35;
+            const scaleY = 1 - (cfg.squish || 0) * 0.25;
+            ctx.scale(scaleX, scaleY);
+
+            if (cfg.isLocal && cfg.mode !== 'GROUND') {
+                const tilt = (keys['ArrowLeft'] || keys['KeyA']) ? -0.14 : (keys['ArrowRight'] || keys['KeyD']) ? 0.14 : 0;
+                ctx.rotate(tilt);
+            }
+
+            if (cfg.mode === 'FALLING') {
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(-22, -110);
+                ctx.lineTo(-55, -165);
+                ctx.moveTo(22, -110);
+                ctx.lineTo(55, -165);
+                ctx.stroke();
+
+                ctx.fillStyle = '#f59e0b';
+                ctx.beginPath();
+                ctx.arc(0, -165, 60, Math.PI, 0);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            }
+
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 4;
+            ctx.lineJoin = 'round';
+
+            const legSpread = bellyExpand * 0.35;
+            ctx.fillStyle = pants.color;
+            ctx.beginPath();
+            ctx.roundRect(-24 - legSpread, -42, 21, 42, 5);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.roundRect(3 + legSpread, -42, 21, 42, 5);
+            ctx.fill();
+            ctx.stroke();
+
+            const torsoW = 54 + bellyExpand * 1.6;
+            const torsoH = 56 + bellyExpand * 0.25;
+            const torsoY = -42 - torsoH;
+
+            ctx.fillStyle = outfit.shirt;
+            ctx.beginPath();
+            ctx.roundRect(-torsoW / 2, torsoY, torsoW, torsoH, 10 + bellyExpand * 0.5);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = 'rgba(255,255,255,0.22)';
+            ctx.beginPath();
+            ctx.ellipse(-torsoW * 0.14, torsoY + torsoH * 0.45, torsoW * 0.18, torsoH * 0.28, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            const headSize = 44;
+            const headY = torsoY - headSize - 2;
+            ctx.fillStyle = outfit.skin;
+            ctx.beginPath();
+            ctx.roundRect(-headSize / 2, headY, headSize, headSize, 10);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#1e293b';
+            ctx.beginPath();
+            ctx.arc(-9, headY + 17, 3.5, 0, Math.PI * 2);
+            ctx.arc(9, headY + 17, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            if ((cfg.eatAnim || 0) > 0.2 || cfg.mode === 'BLASTING') {
+                ctx.fillStyle = '#7f1d1d';
+                ctx.beginPath();
+                ctx.arc(0, headY + 30, 8, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            } else if (fullness > 0.85) {
+                ctx.beginPath();
+                ctx.moveTo(-10, headY + 31);
+                ctx.quadraticCurveTo(0, headY + 25, 10, headY + 31);
+                ctx.stroke();
+            } else {
+                ctx.beginPath();
+                ctx.arc(0, headY + 26, 9, 0.15 * Math.PI, 0.85 * Math.PI);
+                ctx.stroke();
+            }
+
+            drawHat(outfit.hat, headY, headSize);
+
+            if (cfg.nameTag) {
+                const tagY = headY - 26;
+                ctx.font = '800 12px Fredoka';
+                const tagText = cfg.rebirths > 0 ? `[🍴${cfg.rebirths}] ${cfg.nameTag}` : cfg.nameTag;
+                const tw = ctx.measureText(tagText).width + 16;
+                ctx.fillStyle = cfg.isLocal ? 'rgba(15, 23, 42, 0.82)' : 'rgba(30, 41, 59, 0.78)';
+                ctx.beginPath();
+                ctx.roundRect(-tw / 2, tagY - 12, tw, 20, 10);
+                ctx.fill();
+
+                ctx.fillStyle = cfg.isLocal ? '#fde047' : '#ffffff';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(tagText, 0, tagY - 2);
+            }
+
+            const armOffset = torsoW / 2;
+            ctx.fillStyle = outfit.skin;
+            ctx.beginPath();
+            ctx.roundRect(-armOffset - 17, torsoY + 4, 17, 46, 6);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.save();
+            ctx.translate(armOffset + 8, torsoY + 10);
+            const liftAngle = (cfg.eatAnim || 0) > 0 ? -Math.sin(cfg.eatAnim * Math.PI) * 1.7 : -0.25;
+            ctx.rotate(liftAngle);
+
+            ctx.fillStyle = outfit.skin;
+            ctx.beginPath();
+            ctx.roundRect(-8, 0, 17, 46, 6);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.font = '28px Fredoka';
+            ctx.textAlign = 'center';
+            ctx.fillText(potato.icon, 2, 52);
+            ctx.restore();
+
+            ctx.restore();
+        }
+
+        function drawHat(hatType, headY, headSize) {
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 3.5;
+            if (hatType === 'straw') {
+                ctx.fillStyle = '#facc15';
+                ctx.beginPath();
+                ctx.ellipse(0, headY + 3, 34, 8, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillRect(-18, headY - 12, 36, 15);
+                ctx.strokeRect(-18, headY - 12, 36, 15);
+            } else if (hatType === 'chef') {
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.roundRect(-18, headY - 22, 36, 24, 10);
+                ctx.fill();
+                ctx.stroke();
+            } else if (hatType === 'ninja') {
+                ctx.fillStyle = '#ef4444';
+                ctx.fillRect(-headSize / 2 - 1, headY + 4, headSize + 2, 8);
+                ctx.strokeRect(-headSize / 2 - 1, headY + 4, headSize + 2, 8);
+            } else if (hatType === 'horns') {
+                ctx.fillStyle = '#f97316';
+                ctx.beginPath();
+                ctx.moveTo(-18, headY + 4);
+                ctx.lineTo(-26, headY - 14);
+                ctx.lineTo(-10, headY);
+                ctx.moveTo(18, headY + 4);
+                ctx.lineTo(26, headY - 14);
+                ctx.lineTo(10, headY);
+                ctx.fill();
+                ctx.stroke();
+            } else if (hatType === 'astro') {
+                ctx.fillStyle = 'rgba(186, 230, 253, 0.35)';
+                ctx.beginPath();
+                ctx.roundRect(-headSize / 2 - 5, headY - 5, headSize + 10, headSize + 10, 16);
+                ctx.fill();
+                ctx.stroke();
+            } else if (hatType === 'visor') {
+                ctx.fillStyle = '#22d3ee';
+                ctx.fillRect(-headSize / 2 - 2, headY + 10, headSize + 4, 12);
+                ctx.strokeRect(-headSize / 2 - 2, headY + 10, headSize + 4, 12);
+            } else if (hatType === 'crown') {
+                ctx.fillStyle = '#facc15';
+                ctx.beginPath();
+                ctx.moveTo(-18, headY);
+                ctx.lineTo(-18, headY - 18);
+                ctx.lineTo(-6, headY - 9);
+                ctx.lineTo(0, headY - 22);
+                ctx.lineTo(6, headY - 9);
+                ctx.lineTo(18, headY - 18);
+                ctx.lineTo(18, headY);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            }
+        }
+
+        function gameLoop(now) {
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+            update(dt);
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+
+        function updateHUD() {
+            const cap = getMaxCapacity();
+            const pot = getEquippedPotato();
+            const area = getCurrentAreaObj();
+            const zone = getCurrentZone(player.altitude);
+
+            document.getElementById('hudCoins').textContent = formatNum(state.coins);
+            document.getElementById('hudStarch').textContent = `${formatNum(state.starch)} / ${formatNum(cap)}`;
+            document.getElementById('hudRebirths').textContent = `${state.rebirths} (${getTotalMultiplier().toFixed(1)}x)`;
+
+            document.getElementById('hudZoneName').textContent = `${area.icon} ${area.name} • ${zone.name}`;
+            document.getElementById('hudAltitude').innerHTML = `Altitude: ${formatNum(Math.floor(player.altitude))} m <span class="text-xs text-amber-300 font-bold">(Best: ${formatNum(state.maxAltitude)} m)</span>`;
+
+            document.getElementById('hudZoneNameMobile').textContent = `${area.icon} ${area.name}`;
+            document.getElementById('hudAltitudeMobile').textContent = `${formatNum(Math.floor(player.altitude))} m (Best: ${formatNum(state.maxAltitude)} m)`;
+
+            const pct = Math.min(100, Math.round((state.starch / Math.max(1, cap)) * 100));
+            document.getElementById('equippedPotatoLabel').textContent = `${pot.icon} ${pot.name} (+${formatNum(getStarchPerBite())}/bite)`;
+            document.getElementById('bellyPercentLabel').textContent = `Belly: ${pct}%`;
+            document.getElementById('starchBarFill').style.width = `${pct}%`;
+            document.getElementById('starchBarText').textContent = `${formatNum(state.starch)} / ${formatNum(cap)} Starch`;
+
+            const btnBlast = document.getElementById('btnBlast');
+            if (pct >= 80 && player.mode === 'GROUND') {
+                btnBlast.classList.add('animate-pulse-fast');
+            } else {
+                btnBlast.classList.remove('animate-pulse-fast');
+            }
+
+            const q = QUESTS[state.questIndex % QUESTS.length];
+            const loopMult = Math.floor(state.questIndex / QUESTS.length) + 1;
+            const target = q.target * loopMult;
+            const reward = q.reward * loopMult;
+            let currentVal = 0;
+            if (q.type === 'eaten') currentVal = state.stats.totalEaten;
+            if (q.type === 'height') currentVal = state.maxAltitude;
+            if (q.type === 'eggs') currentVal = state.stats.totalEggs;
+            if (q.type === 'rebirths') currentVal = state.rebirths;
+
+            const qPct = Math.min(100, (currentVal / target) * 100);
+            document.getElementById('questTitle').textContent = `${q.title.replace(q.target, formatNum(target))} (${formatNum(Math.min(currentVal, target))}/${formatNum(target)})`;
+            document.getElementById('questRewardBadge').textContent = `+${formatNum(reward)} 🪙`;
+            document.getElementById('questProgressBar').style.width = `${qPct}%`;
+
+            updateMultiplayerHUD();
+        }
+
+        function checkQuests() {
+            const q = QUESTS[state.questIndex % QUESTS.length];
+            const loopMult = Math.floor(state.questIndex / QUESTS.length) + 1;
+            const target = q.target * loopMult;
+            const reward = q.reward * loopMult;
+
+            let currentVal = 0;
+            if (q.type === 'eaten') currentVal = state.stats.totalEaten;
+            if (q.type === 'height') currentVal = state.maxAltitude;
+            if (q.type === 'eggs') currentVal = state.stats.totalEggs;
+            if (q.type === 'rebirths') currentVal = state.rebirths;
+
+            if (currentVal >= target) {
+                state.coins += reward;
+                state.questIndex += 1;
+                playSound('hatch');
+                showToast(`🎉 QUEST COMPLETE! +${formatNum(reward)} Spud Coins!`, 'bg-amber-500');
+                saveGame();
+            }
+        }
+
+        function showToast(msg, bgClass = 'bg-slate-800') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `${bgClass} text-white font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-2xl border-3 border-slate-950 shadow-xl transition-all duration-300`;
+            toast.textContent = msg;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(20px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        let activeModal = null;
+
+        function openModal(type) {
+            activeModal = type;
+            const overlay = document.getElementById('modalOverlay');
+            const icon = document.getElementById('modalIcon');
+            const title = document.getElementById('modalTitle');
+            const content = document.getElementById('modalContent');
+
+            overlay.classList.remove('hidden');
+
+            if (type === 'potatoes') {
+                icon.textContent = '🍟';
+                title.textContent = 'Potato Shop (All Worlds)';
+                content.innerHTML = renderPotatoesShop();
+            } else if (type === 'pants') {
+                icon.textContent = '👖';
+                title.textContent = 'Pants & Storage Shop';
+                content.innerHTML = renderPantsShop();
+            } else if (type === 'pets') {
+                icon.textContent = '🥚';
+                title.textContent = 'Pets & World Eggs';
+                content.innerHTML = renderPetsModal();
+            } else if (type === 'portals') {
+                icon.textContent = '🌀';
+                title.textContent = 'World Portals (Rebirth Areas)';
+                content.innerHTML = renderPortalsModal();
+            } else if (type === 'style') {
+                icon.textContent = '👑';
+                title.textContent = 'Outfits & Rocket Trails';
+                content.innerHTML = renderStyleModal();
+            } else if (type === 'rebirth') {
+                icon.textContent = '🔄';
+                title.textContent = 'Rebirth';
+                content.innerHTML = renderRebirthModal();
+            } else if (type === 'codes') {
+                icon.textContent = '🎁';
+                title.textContent = 'Promo Codes & Stats';
+                content.innerHTML = renderCodesModal();
+            }
+        }
+
+        function closeModal() {
+            activeModal = null;
+            document.getElementById('modalOverlay').classList.add('hidden');
+        }
+
+        function renderPortalsModal() {
+            return `
+                <div class="space-y-4">
+                    <div class="bg-sky-100 border-2 border-sky-400 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2">
+                        <div class="text-xs sm:text-sm font-extrabold text-sky-950">
+                            🌀 Unlock higher worlds by earning <span class="text-purple-700 font-black">Rebirths</span>! Each world grants a permanent <span class="text-emerald-700 font-black">+35% Area Multiplier</span> and unlocks exclusive Potatoes, Pants & Eggs!
+                        </div>
+                        <span class="bg-purple-600 text-white px-3 py-1 rounded-full text-xs font-black shrink-0">Your Rebirths: ${state.rebirths}</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        ${AREAS.map((area, idx) => {
+                            const hasRebirths = state.rebirths >= area.reqRebirths;
+                            const isUnlocked = state.unlockedAreas.includes(area.id) || hasRebirths;
+                            const isCurrent = state.currentArea === area.id;
+                            const bonusPct = idx * 35;
+
+                            return `
+                            <div class="border-3 ${isCurrent ? 'border-emerald-600 bg-emerald-50' : isUnlocked ? 'border-slate-800 bg-white' : 'border-slate-400 bg-slate-100'} rounded-2xl p-4 flex flex-col justify-between gap-3">
+                                <div>
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-4xl">${area.icon}</span>
+                                        <span class="px-2.5 py-1 rounded-full text-xs font-black ${hasRebirths ? 'bg-emerald-200 text-emerald-950' : 'bg-purple-200 text-purple-950'}">
+                                            ${area.reqRebirths === 0 ? 'Starter World' : `Requires ${area.reqRebirths} Rebirth${area.reqRebirths > 1 ? 's' : ''}`}
+                                        </span>
+                                    </div>
+                                    <div class="font-black text-slate-900 text-lg mt-2">${area.name}</div>
+                                    <div class="text-xs font-extrabold text-amber-700">+${bonusPct}% World Starch & Coin Bonus</div>
+                                    <p class="text-xs text-slate-600 font-semibold mt-1">${area.desc}</p>
+                                </div>
+
+                                <div>
+                                    ${isCurrent
+                                        ? `<div class="w-full text-center py-2.5 rounded-xl bg-slate-800 text-emerald-300 font-black text-xs">📍 CURRENTLY HERE</div>`
+                                        : hasRebirths
+                                            ? `<button onclick="teleportToArea('${area.id}')" class="rbx-btn w-full bg-gradient-to-r from-cyan-500 to-blue-600 text-white py-2.5 font-black text-sm">🌀 ENTER PORTAL</button>`
+                                            : `<button onclick="openModal('rebirth')" class="rbx-btn w-full bg-purple-600 text-white py-2.5 font-black text-xs">🔒 NEED ${area.reqRebirths - state.rebirths} MORE REBIRTH(S)</button>`
+                                    }
+                                </div>
+                            </div>`;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function teleportToArea(areaId) {
+            const area = AREAS.find(a => a.id === areaId);
+            if (!area || state.rebirths < area.reqRebirths) return;
+            if (!state.unlockedAreas.includes(areaId)) state.unlockedAreas.push(areaId);
+            state.currentArea = areaId;
+            player.squish = 0.35;
+            playSound('portal');
+            saveGame();
+            updateHUD();
+            closeModal();
+            showToast(`🌀 Teleported to ${area.icon} ${area.name}!`, 'bg-cyan-600');
+            if (typeof window.broadcastPlayerState === 'function') window.broadcastPlayerState();
+        }
+
+        function renderPotatoesShop() {
+            return `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    ${POTATOES.map(p => {
+                        const areaObj = AREAS.find(a => a.id === p.area) || AREAS[0];
+                        const areaUnlocked = state.rebirths >= areaObj.reqRebirths;
+                        const owned = state.ownedPotatoes.includes(p.id);
+                        const equipped = state.equippedPotato === p.id;
+                        const canAfford = state.coins >= p.price && areaUnlocked;
+                        return `
+                        <div class="border-3 border-slate-800 rounded-2xl p-3.5 flex items-center justify-between gap-3 ${equipped ? 'bg-amber-100' : !areaUnlocked ? 'bg-slate-200 opacity-85' : 'bg-white'}">
+                            <div class="flex items-center gap-3">
+                                <div class="w-14 h-14 rounded-2xl border-2 border-slate-800 flex items-center justify-center text-3xl shrink-0" style="background:${p.color}33">${p.icon}</div>
+                                <div>
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        <span class="font-black text-slate-900 text-sm sm:text-base">${p.name}</span>
+                                        <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-slate-200 text-slate-700">${areaObj.icon} ${areaObj.name}</span>
+                                    </div>
+                                    <div class="text-xs font-extrabold text-lime-700">+${formatNum(p.starch)} Base Starch</div>
+                                    <div class="text-[11px] text-slate-500 leading-tight mt-0.5">${p.desc}</div>
+                                </div>
+                            </div>
+                            <div class="shrink-0">
+                                ${equipped
+                                    ? `<span class="px-3 py-2 rounded-xl bg-slate-800 text-amber-300 font-black text-xs">EQUIPPED</span>`
+                                    : owned
+                                        ? `<button onclick="equipPotato('${p.id}')" class="rbx-btn bg-sky-500 text-white px-3 py-2 font-black text-xs">EQUIP</button>`
+                                        : !areaUnlocked
+                                            ? `<span class="px-2.5 py-2 rounded-xl bg-purple-200 text-purple-900 font-black text-[11px] block text-center">🔒 ${areaObj.reqRebirths} Rebirth</span>`
+                                            : `<button onclick="buyPotato('${p.id}')" ${canAfford ? '' : 'disabled'} class="rbx-btn bg-lime-500 text-white px-3 py-2 font-black text-xs">🪙 ${formatNum(p.price)}</button>`
+                                }
+                            </div>
+                        </div>`;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        function buyPotato(id) {
+            const item = POTATOES.find(p => p.id === id);
+            const areaObj = AREAS.find(a => a.id === item?.area) || AREAS[0];
+            if (!item || state.rebirths < areaObj.reqRebirths || state.coins < item.price || state.ownedPotatoes.includes(id)) return;
+            state.coins -= item.price;
+            state.ownedPotatoes.push(id);
+            state.equippedPotato = id;
+            playSound('buy');
+            saveGame();
+            updateHUD();
+            openModal('potatoes');
+        }
+
+        function equipPotato(id) {
+            if (!state.ownedPotatoes.includes(id)) return;
+            state.equippedPotato = id;
+            saveGame();
+            updateHUD();
+            openModal('potatoes');
+        }
+
+        function renderPantsShop() {
+            return `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    ${PANTS.map(p => {
+                        const areaObj = AREAS.find(a => a.id === p.area) || AREAS[0];
+                        const areaUnlocked = state.rebirths >= areaObj.reqRebirths;
+                        const owned = state.ownedPants.includes(p.id);
+                        const equipped = state.equippedPants === p.id;
+                        const canAfford = state.coins >= p.price && areaUnlocked;
+                        return `
+                        <div class="border-3 border-slate-800 rounded-2xl p-3.5 flex items-center justify-between gap-3 ${equipped ? 'bg-sky-100' : !areaUnlocked ? 'bg-slate-200 opacity-85' : 'bg-white'}">
+                            <div class="flex items-center gap-3">
+                                <div class="w-14 h-14 rounded-2xl border-2 border-slate-800 flex items-center justify-center text-3xl shrink-0" style="background:${p.color}">👖</div>
+                                <div>
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        <span class="font-black text-slate-900 text-sm sm:text-base">${p.name}</span>
+                                        <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-slate-200 text-slate-700">${areaObj.icon} ${areaObj.name}</span>
+                                    </div>
+                                    <div class="text-xs font-extrabold text-blue-700">Max Storage: ${formatNum(p.cap)}</div>
+                                    <div class="text-[11px] text-slate-500 leading-tight mt-0.5">${p.desc}</div>
+                                </div>
+                            </div>
+                            <div class="shrink-0">
+                                ${equipped
+                                    ? `<span class="px-3 py-2 rounded-xl bg-slate-800 text-sky-300 font-black text-xs">WORN</span>`
+                                    : owned
+                                        ? `<button onclick="equipPants('${p.id}')" class="rbx-btn bg-sky-500 text-white px-3 py-2 font-black text-xs">WEAR</button>`
+                                        : !areaUnlocked
+                                            ? `<span class="px-2.5 py-2 rounded-xl bg-purple-200 text-purple-900 font-black text-[11px] block text-center">🔒 ${areaObj.reqRebirths} Rebirth</span>`
+                                            : `<button onclick="buyPants('${p.id}')" ${canAfford ? '' : 'disabled'} class="rbx-btn bg-lime-500 text-white px-3 py-2 font-black text-xs">🪙 ${formatNum(p.price)}</button>`
+                                }
+                            </div>
+                        </div>`;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        function buyPants(id) {
+            const item = PANTS.find(p => p.id === id);
+            const areaObj = AREAS.find(a => a.id === item?.area) || AREAS[0];
+            if (!item || state.rebirths < areaObj.reqRebirths || state.coins < item.price || state.ownedPants.includes(id)) return;
+            state.coins -= item.price;
+            state.ownedPants.push(id);
+            state.equippedPants = id;
+            playSound('buy');
+            saveGame();
+            updateHUD();
+            openModal('pants');
+        }
+
+        function equipPants(id) {
+            if (!state.ownedPants.includes(id)) return;
+            state.equippedPants = id;
+            saveGame();
+            updateHUD();
+            openModal('pants');
+        }
+
+        function renderPetsModal() {
+            const equippedCount = getEquippedPets().length;
+            return `
+                <div>
+                    <h3 class="font-black text-slate-800 text-lg mb-2">🥚 Buy & Hatch World Eggs</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-6">
+                        ${EGGS.map(egg => {
+                            const areaObj = AREAS.find(a => a.id === egg.area) || AREAS[0];
+                            const unlocked = state.rebirths >= areaObj.reqRebirths;
+                            const canAfford = state.coins >= egg.price && unlocked;
+                            return `
+                            <div class="border-3 border-slate-800 rounded-2xl p-3 flex flex-col items-center text-center ${unlocked ? '' : 'opacity-80'}" style="background:${egg.color}">
+                                <div class="w-full flex justify-between items-center text-[10px] font-black text-slate-800">
+                                    <span class="bg-white/80 px-2 py-0.5 rounded-full">${areaObj.icon} ${areaObj.name}</span>
+                                    ${!unlocked ? `<span class="bg-purple-600 text-white px-2 py-0.5 rounded-full">🔒 ${areaObj.reqRebirths} Reb</span>` : ''}
+                                </div>
+                                <div class="text-5xl my-1">${egg.icon}</div>
+                                <div class="font-black text-slate-900 text-base">${egg.name}</div>
+                                <div class="text-[11px] text-slate-700 font-bold my-1">
+                                    ${egg.pets.map(pt => `${pt.icon} ${pt.chance}%`).join(' • ')}
+                                </div>
+                                ${unlocked
+                                    ? `<button onclick="hatchEgg('${egg.id}')" ${canAfford ? '' : 'disabled'} class="rbx-btn bg-emerald-500 text-white w-full py-2 mt-2 font-black text-sm">
+                                        Hatch (🪙 ${formatNum(egg.price)})
+                                       </button>`
+                                    : `<button onclick="openModal('portals')" class="rbx-btn bg-purple-600 text-white w-full py-2 mt-2 font-black text-xs">
+                                        Unlock ${areaObj.name}
+                                       </button>`
+                                }
+                            </div>`;
+                        }).join('')}
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <h3 class="font-black text-slate-800 text-lg">🐾 Your Pets (${equippedCount}/3 Equipped — Bonus: ${getPetMultiplier().toFixed(2)}x)</h3>
+                        <button onclick="equipBestPets()" class="rbx-btn bg-amber-400 text-slate-900 px-3 py-1.5 font-black text-xs">⭐ Equip Best</button>
+                    </div>
+
+                    ${state.pets.length === 0
+                        ? `<div class="bg-slate-200 rounded-2xl p-6 text-center text-slate-600 font-bold">You don't have any pets yet. Hatch your first egg above!</div>`
+                        : `<div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                            ${state.pets.slice().sort((a,b) => b.mult - a.mult).map(pet => `
+                                <div onclick="toggleEquipPet('${pet.uid}')" class="cursor-pointer border-3 ${pet.equipped ? 'border-emerald-600 ring-2 ring-emerald-400' : 'border-slate-800'} rounded-2xl p-2.5 text-center rarity-${pet.rarity}">
+                                    <div class="text-[10px] font-black uppercase tracking-wider text-slate-900 bg-white/70 rounded-full px-2 py-0.5 inline-block">${pet.rarity}</div>
+                                    <div class="text-4xl my-1">${pet.icon}</div>
+                                    <div class="font-black text-slate-900 text-xs truncate">${pet.name}</div>
+                                    <div class="font-extrabold text-slate-800 text-xs">${pet.mult}x Power</div>
+                                    <div class="mt-1.5 text-[11px] font-black ${pet.equipped ? 'text-emerald-900 bg-emerald-300' : 'text-slate-700 bg-white/80'} rounded-lg py-0.5">
+                                        ${pet.equipped ? '✔ EQUIPPED' : 'Click to equip'}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>`
+                    }
+                </div>
+            `;
+        }
+
+        function hatchEgg(eggId) {
+            const egg = EGGS.find(e => e.id === eggId);
+            const areaObj = AREAS.find(a => a.id === egg?.area) || AREAS[0];
+            if (!egg || state.rebirths < areaObj.reqRebirths || state.coins < egg.price) return;
+
+            state.coins -= egg.price;
+            state.stats.totalEggs += 1;
+
+            const roll = Math.random() * 100;
+            let cumulative = 0;
+            let chosen = egg.pets[0];
+            for (const p of egg.pets) {
+                cumulative += p.chance;
+                if (roll <= cumulative) {
+                    chosen = p;
+                    break;
+                }
+            }
+
+            const newPet = {
+                uid: Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+                name: chosen.name,
+                icon: chosen.icon,
+                rarity: chosen.rarity,
+                mult: chosen.mult,
+                equipped: getEquippedPets().length < 3
+            };
+            state.pets.push(newPet);
+            checkQuests();
+            saveGame();
+            updateHUD();
+
+            const overlay = document.getElementById('hatchOverlay');
+            const stage = document.getElementById('hatchStage');
+            const title = document.getElementById('hatchTitle');
+            const resInfo = document.getElementById('hatchResultInfo');
+
+            overlay.classList.remove('hidden');
+            resInfo.classList.add('hidden');
+            title.textContent = `Hatching ${egg.name}...`;
+            stage.textContent = egg.icon;
+            stage.className = 'w-44 h-44 sm:w-56 sm:h-56 rounded-3xl bg-white/10 border-4 border-amber-400 flex items-center justify-center text-8xl sm:text-9xl shadow-2xl egg-hatching';
+
+            playSound('buy');
+
+            setTimeout(() => {
+                playSound('hatch');
+                stage.classList.remove('egg-hatching');
+                stage.className = `w-44 h-44 sm:w-56 sm:h-56 rounded-3xl border-4 border-slate-900 flex items-center justify-center text-8xl sm:text-9xl shadow-2xl rarity-${newPet.rarity}`;
+                stage.textContent = newPet.icon;
+                title.textContent = 'CONGRATULATIONS!';
+
+                const badge = document.getElementById('hatchRarityBadge');
+                badge.textContent = newPet.rarity;
+                badge.className = `px-4 py-1 rounded-full text-sm font-black uppercase tracking-wider border-2 border-slate-900 mb-2 rarity-${newPet.rarity}`;
+
+                document.getElementById('hatchPetName').textContent = newPet.name;
+                document.getElementById('hatchPetStats').textContent = `${newPet.mult}x Starch & Spud Coins!`;
+                resInfo.classList.remove('hidden');
+
+                if (activeModal === 'pets') openModal('pets');
+            }, 1150);
+        }
+
+        function closeHatchOverlay() { document.getElementById('hatchOverlay').classList.add('hidden'); }
+
+        function toggleEquipPet(uid) {
+            const pet = state.pets.find(p => p.uid === uid);
+            if (!pet) return;
+            if (pet.equipped) {
+                pet.equipped = false;
+            } else {
+                if (getEquippedPets().length >= 3) {
+                    showToast('You can equip a maximum of 3 pets at once!', 'bg-rose-500');
+                    return;
+                }
+                pet.equipped = true;
+            }
+            saveGame();
+            updateHUD();
+            openModal('pets');
+        }
+
+        function equipBestPets() {
+            state.pets.forEach(p => p.equipped = false);
+            const sorted = state.pets.slice().sort((a, b) => b.mult - a.mult);
+            sorted.slice(0, 3).forEach(p => p.equipped = true);
+            playSound('buy');
+            saveGame();
+            updateHUD();
+            openModal('pets');
+        }
+
+        function renderStyleModal() {
+            return `
+                <div>
+                    <h3 class="font-black text-slate-800 text-lg mb-2">👕 Roblox Outfits</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+                        ${OUTFITS.map(o => {
+                            const owned = state.ownedOutfits.includes(o.id);
+                            const eq = state.equippedOutfit === o.id;
+                            return `
+                            <div class="border-3 border-slate-800 rounded-2xl p-3 flex items-center justify-between bg-white">
+                                <div class="flex items-center gap-3">
+                                    <span class="text-4xl">${o.icon}</span>
+                                    <div class="font-black text-slate-900">${o.name}</div>
+                                </div>
+                                ${eq ? `<span class="px-3 py-1.5 rounded-xl bg-slate-800 text-amber-300 font-black text-xs">WORN</span>`
+                                    : owned ? `<button onclick="selectOutfit('${o.id}')" class="rbx-btn bg-sky-500 text-white px-3 py-1.5 font-black text-xs">SELECT</button>`
+                                    : `<button onclick="buyOutfit('${o.id}')" ${state.coins >= o.price ? '' : 'disabled'} class="rbx-btn bg-lime-500 text-white px-3 py-1.5 font-black text-xs">🪙 ${formatNum(o.price)}</button>`}
+                            </div>`;
+                        }).join('')}
+                    </div>
+
+                    <h3 class="font-black text-slate-800 text-lg mb-2">🔥 Rocket Trails</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        ${TRAILS.map(t => {
+                            const owned = state.ownedTrails.includes(t.id);
+                            const eq = state.equippedTrail === t.id;
+                            return `
+                            <div class="border-3 border-slate-800 rounded-2xl p-3 flex items-center justify-between bg-white">
+                                <div class="flex items-center gap-3">
+                                    <span class="text-4xl">${t.icon}</span>
+                                    <div>
+                                        <div class="font-black text-slate-900">${t.name}</div>
+                                        <div class="flex gap-1 mt-1">
+                                            ${t.colors.map(c => `<span class="w-4 h-4 rounded-full border border-slate-800" style="background:${c}"></span>`).join('')}
+                                        </div>
+                                    </div>
+                                </div>
+                                ${eq ? `<span class="px-3 py-1.5 rounded-xl bg-slate-800 text-amber-300 font-black text-xs">ACTIVE</span>`
+                                    : owned ? `<button onclick="selectTrail('${t.id}')" class="rbx-btn bg-sky-500 text-white px-3 py-1.5 font-black text-xs">SELECT</button>`
+                                    : `<button onclick="buyTrail('${t.id}')" ${state.coins >= t.price ? '' : 'disabled'} class="rbx-btn bg-lime-500 text-white px-3 py-1.5 font-black text-xs">🪙 ${formatNum(t.price)}</button>`}
+                            </div>`;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function buyOutfit(id) {
+            const item = OUTFITS.find(o => o.id === id);
+            if (!item || state.coins < item.price) return;
+            state.coins -= item.price;
+            state.ownedOutfits.push(id);
+            state.equippedOutfit = id;
+            playSound('buy');
+            saveGame();
+            updateHUD();
+            openModal('style');
+        }
+        function selectOutfit(id) { state.equippedOutfit = id; saveGame(); openModal('style'); }
+
+        function buyTrail(id) {
+            const item = TRAILS.find(t => t.id === id);
+            if (!item || state.coins < item.price) return;
+            state.coins -= item.price;
+            state.ownedTrails.push(id);
+            state.equippedTrail = id;
+            playSound('buy');
+            saveGame();
+            updateHUD();
+            openModal('style');
+        }
+        function selectTrail(id) { state.equippedTrail = id; saveGame(); openModal('style'); }
+
+        function renderRebirthModal() {
+            const cost = getRebirthCost();
+            const canRebirth = state.coins >= cost;
+            const nextRebirthCount = state.rebirths + 1;
+            const nextMult = 1 + nextRebirthCount * 0.85;
+            const unlockedByNext = AREAS.find(a => a.reqRebirths === nextRebirthCount);
+
+            return `
+                <div class="text-center space-y-4 py-2">
+                    <div class="text-6xl">🔄🍴</div>
+                    <h3 class="text-2xl font-black text-slate-900">Rebirth #${nextRebirthCount}</h3>
+                    <p class="text-slate-600 font-bold max-w-md mx-auto text-sm">
+                        Trade in your current Coins, Potatoes, and Pants for a <span class="text-purple-600 font-black">permanent power & coin multiplier</span>, +30% belly capacity, and access to <span class="text-cyan-600 font-black">World Portals</span>!
+                    </p>
+                    ${unlockedByNext ? `
+                        <div class="bg-cyan-100 border-3 border-cyan-500 rounded-2xl p-3 max-w-md mx-auto text-cyan-950 font-black text-sm">
+                            🌀 UNLOCKS NEW PORTAL: ${unlockedByNext.icon} ${unlockedByNext.name}!
+                        </div>
+                    ` : ''}
+                    <div class="bg-purple-100 border-3 border-purple-400 rounded-2xl p-4 max-w-md mx-auto">
+                        <div class="text-sm font-extrabold text-purple-900">Current Rebirth Bonus: <span class="text-lg font-black">${getRebirthMultiplier().toFixed(2)}x</span></div>
+                        <div class="text-sm font-extrabold text-emerald-700 mt-1">After Rebirth Bonus: <span class="text-lg font-black">${nextMult.toFixed(2)}x</span></div>
+                    </div>
+                    <button onclick="doRebirth()" ${canRebirth ? '' : 'disabled'} class="rbx-btn bg-gradient-to-r from-purple-500 to-indigo-600 text-white px-8 py-4 text-lg font-black">
+                        REBIRTH NOW (Cost: 🪙 ${formatNum(cost)})
+                    </button>
+                </div>
+            `;
+        }
+
+        function doRebirth() {
+            const cost = getRebirthCost();
+            if (state.coins < cost) return;
+            state.rebirths += 1;
+            state.coins = 0;
+            state.starch = 0;
+            state.ownedPotatoes = ['kriel'];
+            state.equippedPotato = 'kriel';
+            state.ownedPants = ['spijker'];
+            state.equippedPants = 'spijker';
+
+            const newlyUnlocked = AREAS.find(a => a.reqRebirths === state.rebirths);
+            if (newlyUnlocked && !state.unlockedAreas.includes(newlyUnlocked.id)) {
+                state.unlockedAreas.push(newlyUnlocked.id);
+            }
+
+            playSound('hatch');
+            if (newlyUnlocked) {
+                showToast(`🌀 NEW PORTAL UNLOCKED: ${newlyUnlocked.icon} ${newlyUnlocked.name}!`, 'bg-cyan-600');
+            } else {
+                showToast(`🔄 REBIRTH #${state.rebirths} COMPLETE! Permanent bonus: ${getRebirthMultiplier().toFixed(2)}x!`, 'bg-purple-600');
+            }
+            checkQuests();
+            saveGame();
+            updateHUD();
+            openModal('rebirth');
+        }
+
+        function renderCodesModal() {
+            return `
+                <div class="space-y-5">
+                    <div class="bg-indigo-50 border-3 border-indigo-300 rounded-2xl p-4">
+                        <h3 class="font-black text-indigo-950 text-lg mb-1">🎁 Secret Promo Codes</h3>
+                        <p class="text-xs font-bold text-indigo-700 mb-3">Try <code class="bg-white px-1.5 py-0.5 rounded border border-indigo-300">POTATO2026</code>, <code class="bg-white px-1.5 py-0.5 rounded border border-indigo-300">FRIES</code>, <code class="bg-white px-1.5 py-0.5 rounded border border-indigo-300">PORTAL</code> or <code class="bg-white px-1.5 py-0.5 rounded border border-indigo-300">MEGA</code>!</p>
+                        <div class="flex gap-2">
+                            <input id="codeInput" type="text" placeholder="Enter code..." class="flex-1 border-3 border-slate-800 rounded-xl px-3 py-2 font-black uppercase text-slate-900 focus:outline-none">
+                            <button onclick="redeemCode()" class="rbx-btn bg-indigo-600 text-white px-5 py-2 font-black text-sm">REDEEM</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="font-black text-slate-900 text-lg mb-2">📊 Your Spud Stats</h3>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+                            <div class="bg-white border-2 border-slate-800 rounded-xl p-2.5">
+                                <div class="text-xs font-bold text-slate-500">Altitude Record</div>
+                                <div class="text-lg font-black text-slate-900">${formatNum(state.maxAltitude)} m</div>
+                            </div>
+                            <div class="bg-white border-2 border-slate-800 rounded-xl p-2.5">
+                                <div class="text-xs font-bold text-slate-500">Potatoes Eaten</div>
+                                <div class="text-lg font-black text-slate-900">${formatNum(state.stats.totalEaten)}</div>
+                            </div>
+                            <div class="bg-white border-2 border-slate-800 rounded-xl p-2.5">
+                                <div class="text-xs font-bold text-slate-500">Total Launches</div>
+                                <div class="text-lg font-black text-slate-900">${formatNum(state.stats.totalBlasts)}</div>
+                            </div>
+                            <div class="bg-white border-2 border-slate-800 rounded-xl p-2.5">
+                                <div class="text-xs font-bold text-slate-500">Eggs Hatched</div>
+                                <div class="text-lg font-black text-slate-900">${formatNum(state.stats.totalEggs)}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function redeemCode() {
+            const input = document.getElementById('codeInput');
+            const code = (input.value || '').trim().toUpperCase();
+            if (!code) return;
+
+            if (state.usedCodes.includes(code)) {
+                showToast('You have already redeemed this code!', 'bg-rose-500');
+                return;
+            }
+            const reward = PROMO_CODES[code];
+            if (!reward) {
+                showToast('Invalid code! Try POTATO2026 or PORTAL', 'bg-rose-500');
+                return;
+            }
+
+            state.usedCodes.push(code);
+            state.coins += reward.coins;
+            playSound('hatch');
+            showToast(reward.desc, 'bg-emerald-600');
+            input.value = '';
+            saveGame();
+            updateHUD();
+        }
+
+        window.onload = function () {
+            loadGame();
+            document.getElementById('btnSound').textContent = state.soundEnabled ? '🔊' : '🔇';
+            const autoEl = document.getElementById('autoEatStatus');
+            autoEl.textContent = state.autoEat ? 'ON' : 'OFF';
+            autoEl.className = state.autoEat ? 'text-lime-400' : 'text-rose-400';
+            renderWebsiteAndServers();
+            updateHUD();
+            requestAnimationFrame(gameLoop);
+        };
+    </script>
+</body>
+</html>
